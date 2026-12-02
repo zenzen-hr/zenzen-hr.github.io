@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZENZEN HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root{
+    --magenta:#BB2649; --magenta-dk:#7E1A33; --magenta-soft:#F8E6EA;
+    --ink:#241B1F; --ink2:#3A2D33; --muted:#6E6266; --line:#EDE6E3;
+    --bg:#F7F3F1; --card:#FFFFFF; --green:#2F5640; --green-soft:#EAF1EC;
+    --amber:#8A5A00; --amber-soft:#FFF1DC; --red:#96203C;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Anuphan',sans-serif;font-size:15px}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:480px;margin:0 auto;padding:18px 16px}
+  .hero{background:linear-gradient(150deg,var(--magenta) 0%,var(--magenta-dk) 100%);color:#fff;
+        border-radius:0 0 28px 28px;padding:22px 20px 26px;margin:-18px -16px 18px}
+  .hero small{opacity:.8}
+  .hero h1{margin:4px 0 2px;font-size:22px;font-weight:700}
+  .clock{font-size:40px;font-weight:700;letter-spacing:.5px;margin-top:10px}
+  .card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:14px;
+        box-shadow:0 1px 0 rgba(36,27,31,.04),0 6px 20px rgba(36,27,31,.05)}
+  .card h3{margin:0 0 10px;font-size:16px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .row{display:flex;gap:10px;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid2>*{min-width:0}
+  .btn{border:0;border-radius:14px;padding:14px 16px;font-weight:600;width:100%;cursor:pointer}
+  .btn.primary{background:var(--magenta);color:#fff}
+  .btn.dark{background:var(--ink2);color:#fff}
+  .btn.ghost{background:var(--magenta-soft);color:var(--magenta-dk)}
+  .btn.ok{background:var(--green);color:#fff}
+  .btn.no{background:#fff;color:var(--red);border:1.5px solid #E7C7CF}
+  .btn:disabled{opacity:.5}
+  .big{padding:20px 12px;font-size:17px;border-radius:18px}
+  .big span{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  input,select,textarea{width:100%;min-width:0;border:1.5px solid var(--line);border-radius:12px;
+        padding:12px;background:#fff;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--magenta)}
+  textarea{min-height:72px;resize:vertical}
+  .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:9px;font-weight:600;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--magenta);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+  .p-wait{background:var(--amber-soft);color:var(--amber)}
+  .p-ok{background:var(--green-soft);color:var(--green)}
+  .p-no{background:#F6E1E6;color:var(--red)}
+  .p-cancel{background:#EEE;color:#777}
+  .bal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .bal div{background:var(--bg);border-radius:14px;padding:12px 10px;text-align:center}
+  .bal b{display:block;font-size:20px;color:var(--magenta-dk)}
+  .item{border-top:1px solid var(--line);padding:12px 0}
+  .item:first-of-type{border-top:0;padding-top:0}
+  .tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+        display:flex;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .tabs button{flex:1;max-width:120px;border:0;background:none;padding:6px 4px;font-size:12px;color:var(--muted);font-weight:600}
+  .tabs button i{display:block;font-style:normal;font-size:20px;margin-bottom:2px}
+  .tabs button.on{color:var(--magenta)}
+  .center{text-align:center}
+  .toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:448px;margin:0 auto;
+         background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;z-index:9;display:none}
+  .overlay{position:fixed;inset:0;background:rgba(36,27,31,.55);display:none;align-items:flex-end;z-index:8}
+  .sheet{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+  .preview{width:100%;border-radius:16px;aspect-ratio:3/4;object-fit:cover;background:var(--bg)}
+  .spin{width:34px;height:34px;border:3px solid var(--magenta-soft);border-top-color:var(--magenta);border-radius:50%;animation:s 1s linear infinite;margin:40px auto}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .hidden{display:none!important}
+  .meter{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;margin-top:8px}
+  .meter i{display:block;height:100%;background:var(--green)}
+  .meter i.warn{background:#D99A2B} .meter i.bad{background:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="spin"></div><p class="center muted">กำลังเปิดแอป…</p></div>
+
+<nav class="tabs hidden" id="tabs">
+  <button data-tab="home" class="on"><i>⏱️</i>ลงเวลา</button>
+  <button data-tab="leave"><i>🌿</i>ขอลา</button>
+  <button data-tab="mine"><i>📋</i>คำขอของฉัน</button>
+  <button data-tab="admin" class="hidden" id="tabAdmin"><i>✅</i>อนุมัติ</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
+
+<input type="file" id="cam" accept="image/*" capture="user" class="hidden">
+
+<script>
+// ====== ตั้งค่า: วางลิงก์ Web app (/exec) ของ Apps Script ตรงนี้ ======
+const GAS_URL = 'https://script.google.com/macros/s/AKfycby2dVoYNtJRWHuUFzsAvKhWZh0_XLpe0ZfpGimX1KqYD8Sb_bcH_E9r_4lEnqbrwGcw/exec';
+const LIFF_ID = '2012905857-QqvduvyQ';
+// =====================================================================
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ME = null, TAB = 'home', clockTimer = null;
+
+function toast(msg, ms = 3200) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms);
+}
+
+async function api(action, data = {}) {
+  const idToken = liff.getIDToken();
+  const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action, data, idToken }) });
+  const j = await res.json();
+  if (!j.ok) {
+    if (/หมดอายุ/.test(j.error)) { liff.logout(); liff.login({ redirectUri: location.href }); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+
+async function boot() {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    if (GAS_URL.includes('PASTE_')) throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ index.html');
+    await reload();
+  } catch (e) {
+    $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><h3>เปิดแอปไม่สำเร็จ</h3>
+      <p class="muted">${esc(e.message)}</p><button class="btn primary" onclick="location.reload()">ลองใหม่</button></div>`;
+  }
+}
+
+async function reload() {
+  ME = await api('me');
+  render();
+}
+
+function render() {
+  clearInterval(clockTimer);
+  const tabs = $('#tabs');
+  if (!ME.linked) { tabs.classList.add('hidden'); return renderBind(); }
+  if (ME.bindStatus !== 'ใช้งาน') { tabs.classList.add('hidden'); return renderPending(); }
+  tabs.classList.remove('hidden');
+  $('#tabAdmin').classList.toggle('hidden', !ME.isApprover);
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
+  ({ home: renderHome, leave: renderLeave, mine: renderMine, admin: renderAdmin }[TAB] || renderHome)();
+}
+
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  TAB = b.dataset.tab; render(); window.scrollTo(0, 0);
+});
+
+// ---------- ผูกบัญชี ----------
+function renderBind() {
+  $('#app').innerHTML = `
+    <div class="hero"><small>ZENZEN HR</small><h1>สวัสดีค่ะ ${esc(ME.displayName)}</h1>
+      <div class="small" style="opacity:.85">ผูกบัญชี LINE กับรหัสพนักงานก่อนเริ่มใช้งาน</div></div>
+    <div class="card">
+      <h3>รหัสพนักงานของคุณ</h3>
+      <p class="muted small" style="margin-top:0">ถามรหัสจากผู้ดูแลระบบได้ (เช่น E001)</p>
+      <input id="code" placeholder="E001" autocapitalize="characters" maxlength="4" style="font-size:20px;letter-spacing:2px;text-align:center">
+      <div style="height:12px"></div>
+      <button class="btn primary" id="bindBtn">ส่งคำขอผูกบัญชี</button>
+    </div>`;
+  $('#bindBtn').onclick = async () => {
+    const btn = $('#bindBtn'); btn.disabled = true;
+    try { await api('bind', { code: $('#code').value }); await reload(); }
+    catch (e) { toast(e.message); btn.disabled = false; }
+  };
+}
+
+function renderPending() {
+  const closed = ME.bindStatus === 'ปิด';
+  $('#app').innerHTML = `
+    <div class="hero"><small>ZENZEN HR</small><h1>${esc(ME.emp?.nick || ME.displayName)}</h1>
+      <div class="small" style="opacity:.85">รหัส ${esc(ME.emp?.code || '')}</div></div>
+    <div class="card center">
+      <div style="font-size:42px">${closed ? '🔒' : '⏳'}</div>
+      <h3>${closed ? 'บัญชีถูกปิดการใช้งาน' : 'รอผู้ดูแลระบบอนุมัติ'}</h3>
+      <p class="muted">${closed ? 'ติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง' : 'เมื่ออนุมัติแล้วจะมีข้อความแจ้งใน LINE ค่ะ'}</p>
+      <button class="btn ghost" onclick="reload()">ตรวจสอบอีกครั้ง</button>
+    </div>`;
+}
+
+// ---------- หน้าลงเวลา ----------
+function renderHome() {
+  const inLog = ME.today.find(l => l.kind === 'เข้า');
+  const outLog = [...ME.today].reverse().find(l => l.kind === 'ออก');
+  const bal = ME.balances.map(b => `<div><b>${esc(b.leftText)}</b><span class="small muted">${esc(b.type)}</span></div>`).join('');
+  $('#app').innerHTML = `
+    <div class="hero">
+      <small>${esc(ME.emp.position || '')} · ${esc(ME.emp.code)}</small>
+      <h1>สวัสดีค่ะ ${esc(ME.emp.nick)}</h1>
+      <div class="clock" id="clock">--:--</div>
+      <div class="small" id="date" style="opacity:.85"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">วันนี้</h3>
+        <span class="small muted">กะ ${esc(ME.shift.start)}–${esc(ME.shift.end)}</span>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <div style="background:var(--bg);border-radius:14px;padding:12px"><div class="small muted">เข้างาน</div>
+          <b style="font-size:20px">${inLog ? esc(inLog.time) : '—'}</b></div>
+        <div style="background:var(--bg);border-radius:14px;padding:12px"><div class="small muted">ออกงาน</div>
+          <b style="font-size:20px">${outLog ? esc(outLog.time) : '—'}</b></div>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <button class="btn primary big" data-kind="เข้า">เข้างาน<span>GPS + เซลฟี่</span></button>
+        <button class="btn dark big" data-kind="ออก">ออกงาน<span>GPS + เซลฟี่</span></button>
+      </div>
+      ${ME.checkin.ready ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</p>'}
+    </div>
+    <div class="card"><h3>สิทธิ์ลาคงเหลือ</h3><div class="bal">${bal}</div>
+      ${ME.balances.filter(b => b.note).map(b => `<p class="small muted" style="margin:10px 0 0">พักร้อน: ${esc(b.note)}</p>`).join('')}
+    </div>`;
+  const tick = () => {
+    const d = new Date();
+    $('#clock').textContent = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    $('#date').textContent = d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  tick(); clockTimer = setInterval(tick, 10000);
+  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => startCheckin(b.dataset.kind));
+}
+
+function distance(a, b, c, d) {
+  const R = 6371000, r = Math.PI / 180;
+  const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+function getPosition() {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no(new Error('อุปกรณ์นี้ไม่รองรับ GPS'));
+    navigator.geolocation.getCurrentPosition(ok, err => no(new Error(
+      err.code === 1 ? 'ยังไม่ได้อนุญาตให้ LINE ใช้ตำแหน่ง เปิดในการตั้งค่าโทรศัพท์แล้วลองใหม่' : 'อ่านตำแหน่งไม่ได้ ลองใหม่อีกครั้ง'
+    )), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  });
+}
+
+function openSheet(html) { $('#sheet').innerHTML = html; $('#ov').style.display = 'flex'; }
+function closeSheet() { $('#ov').style.display = 'none'; }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeSheet(); });
+
+async function startCheckin(kind) {
+  const c = ME.checkin;
+  if (!c.ready) return toast('ยังไม่ได้ตั้งพิกัดคลินิก');
+  openSheet(`<h3 style="margin-top:0">ลงเวลา${kind}งาน</h3><div class="spin" style="margin:24px auto"></div>
+    <p class="center muted">กำลังหาตำแหน่ง…</p>`);
+  let pos;
+  try { pos = await getPosition(); } catch (e) { closeSheet(); return toast(e.message, 5000); }
+  const { latitude: lat, longitude: lng, accuracy: acc } = pos.coords;
+  const dist = distance(lat, lng, c.lat, c.lng);
+  const okAcc = acc <= c.maxAcc, okDist = dist <= c.radius;
+  const pctD = Math.min(100, dist / c.radius * 100);
+  let selfie = null;
+
+  const draw = () => openSheet(`
+    <h3 style="margin-top:0">ลงเวลา${kind}งาน</h3>
+    <div class="small muted">ระยะจากคลินิก</div>
+    <div class="row" style="justify-content:space-between"><b style="font-size:22px">${Math.round(dist)} ม.</b>
+      <span class="pill ${okDist ? 'p-ok' : 'p-no'}">${okDist ? 'อยู่ในพื้นที่' : 'นอกพื้นที่'}</span></div>
+    <div class="meter"><i class="${okDist ? (pctD > 80 ? 'warn' : '') : 'bad'}" style="width:${pctD}%"></i></div>
+    <div class="small muted" style="margin-top:6px">รัศมี ${c.radius} ม. · ความแม่น GPS ±${Math.round(acc)} ม. ${okAcc ? '✓' : '(ต้องไม่เกิน ' + c.maxAcc + ')'}</div>
+    ${c.selfie ? `<div style="margin-top:14px">${selfie
+        ? `<img class="preview" src="${selfie}">`
+        : `<button class="btn ghost" id="shot">📸 ถ่ายเซลฟี่ (ให้เห็นหน้าและฉากในคลินิก)</button>`}</div>` : ''}
+    <div class="grid2" style="margin-top:14px">
+      <button class="btn no" id="cancel">ยกเลิก</button>
+      <button class="btn primary" id="send" ${(!okAcc || !okDist || (c.selfie && !selfie)) ? 'disabled' : ''}>ยืนยัน${kind}งาน</button>
+    </div>
+    ${!okAcc ? '<p class="small" style="color:var(--red)">GPS ยังไม่แม่นพอ ลองขยับใกล้หน้าต่างแล้วกดใหม่</p>' : ''}
+    ${selfie ? '<p class="small center"><a href="#" id="retake" style="color:var(--magenta)">ถ่ายใหม่</a></p>' : ''}`);
+
+  const bind = () => {
+    $('#cancel').onclick = closeSheet;
+    const shot = () => { const cam = $('#cam'); cam.value = ''; cam.click(); };
+    if ($('#shot')) $('#shot').onclick = shot;
+    if ($('#retake')) $('#retake').onclick = e => { e.preventDefault(); shot(); };
+    $('#send').onclick = async () => {
+      const b = $('#send'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+      try {
+        const r = await api('checkin', { kind, lat, lng, acc, selfie });
+        closeSheet();
+        toast(`บันทึกเวลา${kind} ${r.time} น. แล้ว${r.late ? ' · ' + r.late : ''}${r.flags.length ? ' · ' + r.flags.join(', ') : ''}`, 5000);
+        await reload();
+      } catch (e) { toast(e.message, 5000); b.disabled = false; b.textContent = `ยืนยัน${kind}งาน`; }
+    };
+  };
+  $('#cam').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    selfie = await compress(f); draw(); bind();
+  };
+  draw(); bind();
+}
+
+function compress(file, max = 720, q = 0.72) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url); ok(cv.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => no(new Error('อ่านรูปไม่ได้'));
+    img.src = url;
+  });
+}
+
+// ---------- ขอลา ----------
+let LF = { type: 'ลาป่วย', unit: 'วัน' };
+function renderLeave() {
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'ลาไม่รับค่าจ้าง'];
+  const bal = Object.fromEntries(ME.balances.map(b => [b.type, b]));
+  const hourly = LF.type === 'ลากิจ' && LF.unit === 'ชม.';
+  const times = []; for (let m = 9 * 60; m <= 21 * 60; m += ME.leaveHourStep) times.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  const opt = (v, sel) => times.map(t => `<option ${t === sel ? 'selected' : ''}>${t}</option>`).join('');
+  $('#app').innerHTML = `
+    <h2 style="margin:6px 2px 14px">ขอลา</h2>
+    <div class="card">
+      <label style="margin-top:0">ประเภท</label>
+      <select id="type">${types.map(t => `<option ${t === LF.type ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      ${bal[LF.type] ? `<p class="small muted" style="margin:8px 0 0">คงเหลือ ${esc(bal[LF.type].leftText)}${bal[LF.type].pending ? ' (รออนุมัติ ' + bal[LF.type].pending + ' วัน)' : ''}${bal[LF.type].note ? ' · ' + esc(bal[LF.type].note) : ''}</p>` : ''}
+      ${LF.type === 'ลากิจ' ? `<label>ลาเป็น</label><div class="seg" id="unit">
+          <button data-u="วัน" class="${LF.unit === 'วัน' ? 'on' : ''}">วัน</button>
+          <button data-u="ชม." class="${LF.unit === 'ชม.' ? 'on' : ''}">ชั่วโมง</button></div>` : ''}
+      ${hourly ? `
+        <label>วันที่</label><input type="date" id="d1" value="${today}">
+        <div class="grid2"><div><label>ตั้งแต่</label><select id="t1">${opt(0, '11:00')}</select></div>
+          <div><label>ถึง</label><select id="t2">${opt(0, '13:00')}</select></div></div>`
+      : `<div class="grid2"><div><label>ตั้งแต่วันที่</label><input type="date" id="d1" value="${today}"></div>
+          <div><label>ถึงวันที่</label><input type="date" id="d2" value="${today}"></div></div>`}
+      <label>เหตุผล${LF.type === 'ลาป่วย' ? ' (ไม่บังคับ)' : ''}</label>
+      <textarea id="reason" placeholder="เช่น ไปทำธุระที่ธนาคาร"></textarea>
+      ${LF.type === 'ลาป่วย' ? '<p class="small muted">ลาป่วย 3 วันขึ้นไป ต้องส่งใบรับรองแพทย์ให้ผู้ดูแล</p>' : ''}
+      <div style="height:12px"></div>
+      <button class="btn primary" id="sendLeave">ส่งคำขอ</button>
+    </div>`;
+  $('#type').onchange = e => { LF.type = e.target.value; if (LF.type !== 'ลากิจ') LF.unit = 'วัน'; renderLeave(); };
+  if ($('#unit')) $('#unit').onclick = e => { const b = e.target.closest('button'); if (b) { LF.unit = b.dataset.u; renderLeave(); } };
+  $('#sendLeave').onclick = async () => {
+    const b = $('#sendLeave'); b.disabled = true;
+    const data = { type: LF.type, unit: hourly ? 'ชม.' : 'วัน', startDate: $('#d1').value,
+      endDate: hourly ? $('#d1').value : $('#d2').value, reason: $('#reason').value };
+    if (hourly) { data.startTime = $('#t1').value; data.endTime = $('#t2').value; }
+    try {
+      const r = await api('leave', data);
+      toast(`ส่งคำขอ ${r.id} แล้ว${r.notes.length ? ' · ' + r.notes.join(' · ') : ''}`, 5000);
+      ME = await api('me'); TAB = 'mine'; render();
+    } catch (e) { toast(e.message, 5000); b.disabled = false; }
+  };
+}
+
+// ---------- คำขอของฉัน ----------
+function pill(s) {
+  const c = { 'รออนุมัติ': 'p-wait', 'อนุมัติ': 'p-ok', 'ไม่อนุมัติ': 'p-no', 'ยกเลิก': 'p-cancel' }[s] || 'p-cancel';
+  return `<span class="pill ${c}">${esc(s)}</span>`;
+}
+function renderMine() {
+  const list = ME.requests.map(r => `
+    <div class="item">
+      <div class="row" style="justify-content:space-between"><b>${esc(r.type)} · ${esc(r.amountText)}</b>${pill(r.status)}</div>
+      <div class="small muted">${esc(r.range)} · ${esc(r.id)}</div>
+      ${r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
+      ${r.note ? `<div class="small" style="color:var(--red)">หมายเหตุ: ${esc(r.note)}</div>` : ''}
+      ${r.status === 'รออนุมัติ' ? `<button class="btn no" style="margin-top:8px;padding:9px" data-cancel="${esc(r.id)}">ยกเลิกคำขอ</button>` : ''}
+    </div>`).join('') || '<p class="muted center">ยังไม่มีคำขอ</p>';
+  $('#app').innerHTML = `<h2 style="margin:6px 2px 14px">คำขอของฉัน</h2><div class="card">${list}</div>`;
+  document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api('cancel', { id: b.dataset.cancel }); toast('ยกเลิกแล้ว'); await reload(); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  });
+}
+
+// ---------- ผู้อนุมัติ ----------
+async function renderAdmin() {
+  $('#app').innerHTML = '<div class="spin"></div>';
+  let A;
+  try { A = await api('admin'); } catch (e) { $('#app').innerHTML = `<p class="center muted">${esc(e.message)}</p>`; return; }
+  const binds = A.binds.map(b => `
+    <div class="item"><div class="row" style="justify-content:space-between">
+      <div><b>${esc(b.nick)}</b> <span class="small muted">${esc(b.code)} · ${esc(b.role)}</span><div class="small muted">ขอเมื่อ ${esc(b.at)}</div></div></div>
+      <div class="grid2" style="margin-top:8px"><button class="btn no" data-bind="${esc(b.code)}" data-ok="0">ปฏิเสธ</button>
+      <button class="btn ok" data-bind="${esc(b.code)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
+  const reqs = A.requests.map(r => `
+    <div class="item">
+      <div class="row" style="justify-content:space-between"><b>${esc(r.nick)} · ${esc(r.type)}</b><span class="small muted">${esc(r.amountText)}</span></div>
+      <div class="small muted">${esc(r.range)} · ยื่น ${esc(r.at)}</div>
+      ${r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
+      ${r.rule && r.rule !== 'ผ่าน' ? `<div class="small" style="color:var(--amber)">⚠️ ${esc(r.rule)}</div>` : ''}
+      <div class="grid2" style="margin-top:8px"><button class="btn no" data-req="${esc(r.id)}" data-ok="0">ไม่อนุมัติ</button>
+      <button class="btn ok" data-req="${esc(r.id)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
+  const today = A.today.map(t => `
+    <div class="item row" style="justify-content:space-between">
+      <div><b>${esc(t.nick)}</b>${t.flags ? `<div class="small" style="color:var(--amber)">🚩 ${esc(t.flags)}</div>` : ''}</div>
+      <div class="small" style="text-align:right">เข้า ${esc(t.in || '—')} · ออก ${esc(t.out || '—')}
+        ${t.selfie ? `<br><a href="${esc(t.selfie)}" target="_blank" style="color:var(--magenta)">ดูเซลฟี่</a>` : ''}</div></div>`).join('');
+  $('#app').innerHTML = `
+    <h2 style="margin:6px 2px 14px">อนุมัติ</h2>
+    ${A.binds.length ? `<div class="card"><h3>ขอผูกบัญชี (${A.binds.length})</h3>${binds}</div>` : ''}
+    <div class="card"><h3>คำขอรออนุมัติ (${A.requests.length})</h3>${reqs || '<p class="muted small" style="margin:0">ไม่มีคำขอค้าง 🎉</p>'}</div>
+    <div class="card"><h3>ลงเวลาวันนี้</h3>${today || '<p class="muted small" style="margin:0">ยังไม่มีพนักงาน</p>'}</div>`;
+
+  document.querySelectorAll('[data-bind]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api('approveBind', { code: b.dataset.bind, approve: b.dataset.ok === '1' }); toast('บันทึกแล้ว'); renderAdmin(); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  });
+  document.querySelectorAll('[data-req]').forEach(b => b.onclick = async () => {
+    const approve = b.dataset.ok === '1', id = b.dataset.req;
+    const send = async (note, btn) => {
+      btn.disabled = true;
+      try { await api('decide', { id, approve, note }); closeSheet(); toast('บันทึกแล้ว'); renderAdmin(); }
+      catch (e) { toast(e.message); btn.disabled = false; }
+    };
+    if (approve) return send('', b);
+    openSheet(`<h3 style="margin-top:0">เหตุผลที่ไม่อนุมัติ</h3>
+      <textarea id="note" placeholder="เช่น วันนั้นคนไม่พอ ขอเลื่อนเป็นวันอื่น"></textarea>
+      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="nCancel">กลับ</button>
+      <button class="btn primary" id="nSend">ยืนยัน</button></div>`);
+    $('#nCancel').onclick = closeSheet;
+    $('#nSend').onclick = () => { const n = $('#note').value.trim(); if (!n) return toast('กรุณาใส่เหตุผล'); send(n, $('#nSend')); };
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
