@@ -76,6 +76,29 @@
   .meter{height:8px;border-radius:9px;background:var(--bg);overflow:hidden;margin-top:8px}
   .meter i{display:block;height:100%;background:var(--green)}
   .meter i.warn{background:#D99A2B} .meter i.bad{background:var(--red)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .stats div{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 6px;text-align:center}
+  .stats b{display:block;font-size:22px}
+  .stats span{font-size:11px;opacity:.85}
+  .big-num{font-size:44px;font-weight:700;line-height:1}
+  .av{width:38px;height:38px;flex:none;border-radius:12px;background:var(--magenta-soft);color:var(--magenta-dk);
+      display:flex;align-items:center;justify-content:center;font-weight:700}
+  .av.done{background:var(--green-soft);color:var(--green)} .av.off{background:#EEE;color:#888}
+  .pp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .pp:first-of-type{border-top:0}
+  .pp .grow{flex:1;min-width:0}
+  .lt{width:100%;border-collapse:collapse;font-size:13px}
+  .lt th{color:var(--muted);font-weight:500;text-align:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+  .lt th:first-child,.lt td:first-child{text-align:left}
+  .lt td{text-align:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+  .lt tr:last-child td{border-bottom:0}
+  .lt .low{color:var(--red);font-weight:700}
+  .up{display:flex;gap:12px;align-items:center;padding:8px 0}
+  .up .d{width:46px;height:46px;flex:none;border-radius:14px;background:var(--magenta-soft);color:var(--magenta-dk);
+         display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+  .up .d b{font-size:17px} .up .d small{font-size:11px}
+  .badge{background:var(--magenta);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:6px}
+  .refresh{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -85,7 +108,7 @@
   <button data-tab="home" class="on"><i>⏱️</i>ลงเวลา</button>
   <button data-tab="leave"><i>🌿</i>ขอลา</button>
   <button data-tab="mine"><i>📋</i>คำขอของฉัน</button>
-  <button data-tab="admin" class="hidden" id="tabAdmin"><i>✅</i>อนุมัติ</button>
+  <button data-tab="admin" class="hidden" id="tabAdmin"><i>📊</i>แดชบอร์ด</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -142,6 +165,7 @@ function render() {
   const tabs = $('#tabs');
   if (!ME.linked) { tabs.classList.add('hidden'); return renderBind(); }
   if (ME.bindStatus !== 'ใช้งาน') { tabs.classList.add('hidden'); return renderPending(); }
+  if (ME.adminOnly) { tabs.classList.add('hidden'); TAB = 'admin'; document.body.style.paddingBottom = '24px'; return renderAdmin(); }
   tabs.classList.remove('hidden');
   $('#tabAdmin').classList.toggle('hidden', !ME.isApprover);
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
@@ -379,14 +403,31 @@ function renderMine() {
   });
 }
 
-// ---------- ผู้อนุมัติ ----------
+// ---------- แดชบอร์ดผู้ดูแล / ผู้อนุมัติ ----------
+const initial = s => esc(String(s || '?').replace(/^พี่/, '').replace(/^[เแโใไ]/, '').charAt(0));
 async function renderAdmin() {
-  $('#app').innerHTML = '<div class="spin"></div>';
+  $('#app').innerHTML = '<div class="spin"></div><p class="center muted">กำลังโหลดแดชบอร์ด…</p>';
   let A;
-  try { A = await api('admin'); } catch (e) { $('#app').innerHTML = `<p class="center muted">${esc(e.message)}</p>`; return; }
+  try { A = await api('admin'); }
+  catch (e) { $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><p class="muted">${esc(e.message)}</p><button class="btn ghost" onclick="renderAdmin()">ลองใหม่</button></div>`; return; }
+  const S = A.summary, pending = A.binds.length + A.requests.length;
+  const dateText = new Date(A.date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const present = A.today.filter(t => t.in);
+  const absent = A.today.filter(t => !t.in);
+  const ppl = list => list.map(t => `
+    <div class="pp">
+      <div class="av ${t.out ? 'done' : (t.in ? '' : 'off')}">${initial(t.nick)}</div>
+      <div class="grow"><b>${esc(t.nick)}</b> <span class="small muted">${esc(t.code)}</span>
+        <div class="small muted">${t.in ? 'เข้า ' + esc(t.in) + (t.out ? ' · ออก ' + esc(t.out) : '') : esc(t.leaveNote || '')}</div>
+        ${t.flags ? `<div class="small" style="color:var(--amber)">🚩 ${esc(t.flags)}</div>` : ''}</div>
+      <div style="text-align:right">${pill2(t.status)}
+        ${t.selfie ? `<div class="small"><a href="${esc(t.selfie)}" target="_blank" style="color:var(--magenta)">เซลฟี่</a></div>` : ''}</div>
+    </div>`).join('');
+
   const binds = A.binds.map(b => `
-    <div class="item"><div class="row" style="justify-content:space-between">
-      <div><b>${esc(b.nick)}</b> <span class="small muted">${esc(b.code)} · ${esc(b.role)}</span><div class="small muted">ขอเมื่อ ${esc(b.at)}</div></div></div>
+    <div class="item"><b>${esc(b.nick)}</b> <span class="small muted">${esc(b.code)} · ${esc(b.role)}</span>
+      <div class="small muted">ขอผูกบัญชี LINE · ${esc(b.at)}</div>
       <div class="grid2" style="margin-top:8px"><button class="btn no" data-bind="${esc(b.code)}" data-ok="0">ปฏิเสธ</button>
       <button class="btn ok" data-bind="${esc(b.code)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
   const reqs = A.requests.map(r => `
@@ -394,20 +435,48 @@ async function renderAdmin() {
       <div class="row" style="justify-content:space-between"><b>${esc(r.nick)} · ${esc(r.type)}</b><span class="small muted">${esc(r.amountText)}</span></div>
       <div class="small muted">${esc(r.range)} · ยื่น ${esc(r.at)}</div>
       ${r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
-      ${r.rule && r.rule !== 'ผ่าน' ? `<div class="small" style="color:var(--amber)">⚠️ ${esc(r.rule)}</div>` : ''}
+      ${r.rule && r.rule !== 'ผ่าน' ? `<div class="small" style="color:var(--amber)">⚠️ ${esc(r.rule)}</div>` : '<div class="small" style="color:var(--green)">✓ ผ่านกติกา</div>'}
       <div class="grid2" style="margin-top:8px"><button class="btn no" data-req="${esc(r.id)}" data-ok="0">ไม่อนุมัติ</button>
       <button class="btn ok" data-req="${esc(r.id)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
-  const today = A.today.map(t => `
-    <div class="item row" style="justify-content:space-between">
-      <div><b>${esc(t.nick)}</b>${t.flags ? `<div class="small" style="color:var(--amber)">🚩 ${esc(t.flags)}</div>` : ''}</div>
-      <div class="small" style="text-align:right">เข้า ${esc(t.in || '—')} · ออก ${esc(t.out || '—')}
-        ${t.selfie ? `<br><a href="${esc(t.selfie)}" target="_blank" style="color:var(--magenta)">ดูเซลฟี่</a>` : ''}</div></div>`).join('');
-  $('#app').innerHTML = `
-    <h2 style="margin:6px 2px 14px">อนุมัติ</h2>
-    ${A.binds.length ? `<div class="card"><h3>ขอผูกบัญชี (${A.binds.length})</h3>${binds}</div>` : ''}
-    <div class="card"><h3>คำขอรออนุมัติ (${A.requests.length})</h3>${reqs || '<p class="muted small" style="margin:0">ไม่มีคำขอค้าง 🎉</p>'}</div>
-    <div class="card"><h3>ลงเวลาวันนี้</h3>${today || '<p class="muted small" style="margin:0">ยังไม่มีพนักงาน</p>'}</div>`;
 
+  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน'];
+  const bal = A.balances.map(p => `<tr><td><b>${esc(p.nick)}</b><div class="small muted">${esc(p.tenure || '')}</div></td>${
+    types.map(t => { const it = p.items.find(i => i.type === t) || {};
+      if (t === 'พักร้อน' && !it.total) return '<td class="small muted">ยังไม่ได้สิทธิ์</td>';
+      const low = it.total && it.leftDays <= Math.max(1, it.total * 0.2);
+      return `<td class="${low ? 'low' : ''}">${esc(it.left || '-')}<div class="small muted">/ ${it.total ?? '-'}</div></td>`; }).join('')}</tr>`).join('');
+
+  const up = A.upcoming.map(u => `<div class="up"><div class="d"><b>${esc(u.day)}</b><small>${esc(u.mon)}</small></div>
+    <div><b>${esc(u.name)}</b><div class="small muted">${esc(u.note)}</div></div></div>`).join('');
+
+  $('#app').innerHTML = `
+    <div class="hero">
+      <div class="row" style="justify-content:space-between"><small>${esc(dateText)}${A.doctorDay ? ' · หมอเข้า' : ''}</small>
+        <button class="refresh" id="rf">↻ รีเฟรช</button></div>
+      <h1>สวัสดีค่ะ ${esc(ME.emp?.nick || ME.displayName)}</h1>
+      <div class="small" style="opacity:.85">กะวันนี้ ${esc(A.shift)}${pending ? ` · มีเรื่องรออนุมัติ ${pending} รายการ` : ' · ไม่มีเรื่องค้าง'}</div>
+      <div class="stats">
+        <div><b>${S.present}<small style="font-size:13px;opacity:.7">/${S.total}</small></b><span>มาแล้ว</span></div>
+        <div><b>${S.late}</b><span>สาย</span></div>
+        <div><b>${S.leave + S.off}</b><span>ลา/หยุด</span></div>
+        <div><b>${S.notYet}</b><span>ยังไม่มา</span></div>
+      </div>
+    </div>
+
+    ${pending ? `<div class="card"><h3>รออนุมัติ<span class="badge">${pending}</span></h3>${binds}${reqs}</div>` : ''}
+
+    <div class="card"><h3>อยู่ในคลินิกวันนี้ (${present.length})</h3>
+      ${ppl(present) || '<p class="small muted" style="margin:0">ยังไม่มีใครลงเวลาเข้า</p>'}</div>
+
+    ${absent.length ? `<div class="card"><h3>ยังไม่มา / ลา / หยุด (${absent.length})</h3>${ppl(absent)}</div>` : ''}
+
+    <div class="card"><h3>สิทธิ์ลาคงเหลือ · ปี ${Number(A.date.slice(0, 4)) + 543}</h3>
+      <table class="lt"><tr><th>พนักงาน</th><th>ลาป่วย</th><th>ลากิจ</th><th>พักร้อน</th></tr>${bal}</table>
+      <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจลาเป็นชั่วโมงได้ (8 ชม. = 1 วัน)</p></div>
+
+    ${up ? `<div class="card"><h3>วันหยุดที่กำลังจะมาถึง</h3>${up}</div>` : ''}`;
+
+  $('#rf').onclick = renderAdmin;
   document.querySelectorAll('[data-bind]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api('approveBind', { code: b.dataset.bind, approve: b.dataset.ok === '1' }); toast('บันทึกแล้ว'); renderAdmin(); }
@@ -428,6 +497,10 @@ async function renderAdmin() {
     $('#nCancel').onclick = closeSheet;
     $('#nSend').onclick = () => { const n = $('#note').value.trim(); if (!n) return toast('กรุณาใส่เหตุผล'); send(n, $('#nSend')); };
   });
+}
+function pill2(s) {
+  const c = s === 'ตรงเวลา' || s === 'กลับแล้ว' ? 'p-ok' : /^สาย/.test(s) ? 'p-wait' : s === 'ยังไม่มา' ? 'p-no' : 'p-cancel';
+  return `<span class="pill ${c}">${esc(s)}</span>`;
 }
 
 boot();
