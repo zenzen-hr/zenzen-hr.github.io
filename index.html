@@ -239,6 +239,7 @@
   <button data-tab="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>หน้าแรก</button>
   <button data-tab="mine" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"/></svg>คำขอ<i id="badge" class="hidden" style="position:absolute;top:4px;right:10px;min-width:16px;height:16px;border-radius:8px;background:var(--magenta);color:#fff;font-size:10px;font-style:normal;line-height:16px;padding:0 4px"></i></button>
   <button data-tab="new" class="plus" aria-label="สร้างคำขอใหม่"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-tab="slip" class="hidden" id="tabSlip"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>สลิป</button>
   <button data-tab="whisper" style="color:#4F7D63"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>กระซิบ</button>
   <button data-tab="admin" class="hidden" id="tabAdmin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>อนุมัติ</button>
 </nav>
@@ -304,10 +305,11 @@ function render() {
   if (TAB === 'checkin') { nav(false); return renderCheckin(); }
   nav(true); if (TAB !== 'admin') document.body.classList.remove('adm');
   $('#tabAdmin').classList.toggle('hidden', !ME.isApprover);
+  $('#tabSlip').classList.toggle('hidden', !ME.slipEnabled);
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB || (b.dataset.tab === 'new' && ['leave', 'fix', 'swap', 'ot'].includes(TAB))));
   const pend = (ME.requests || []).filter(r => r.status === 'รออนุมัติ').length;
   $('#badge').textContent = pend; $('#badge').classList.toggle('hidden', !pend);
-  ({ home: renderHome, leave: renderLeave, mine: renderMine, admin: renderAdmin, fix: renderFix, swap: renderSwap, ot: renderOt, whisper: renderWhisper }[TAB] || renderHome)();
+  ({ home: renderHome, leave: renderLeave, mine: renderMine, admin: renderAdmin, fix: renderFix, swap: renderSwap, ot: renderOt, whisper: renderWhisper, slip: renderSlip }[TAB] || renderHome)();
 }
 
 $('#tabs').addEventListener('click', e => {
@@ -423,7 +425,7 @@ function renderHome() {
       </div>
       <div class="m-white">${bar('ลาป่วย')}${bar('พักร้อน')}</div>
       <button class="m-green" id="goComp"><span style="font-size:13px">หยุดชดเชย</span><b>${esc(comp ? comp.leftText : '0 วัน')}</b>
-        <span style="font-size:11.5px">${comp && comp.total ? esc(comp.note) + ' · ไม่จ่ายเป็นเงิน' : 'ได้เมื่อทำงานวันนักขัตฤกษ์'}</span></button>
+        <span style="font-size:11.5px">${comp && comp.total ? esc(comp.note) : 'ได้เมื่อทำงานวันนักขัตฤกษ์'}</span></button>
     </div>`;
   liveClock('#clock');
   $('#goCk').onclick = () => startCheckin(next);
@@ -805,6 +807,38 @@ async function renderWhisperList() {
   } catch (e) { $('#wlist').innerHTML = `<div class="m-req muted">${esc(e.message)}</div>`; }
 }
 
+
+// ---------- สลิปเงินเดือน ----------
+let SLP = { i: 0, hide: false, kind: 'salary' };
+function renderSlip() {
+  const L = (ME.slips || []).filter(x => x.kind === SLP.kind), S = L[SLP.i];
+  const m = v => SLP.hide ? '••••' : Number(v || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const row = (l, v, sub) => `<div class="m-row" style="padding:9px 0;border-top:1px solid var(--line)"><span>${esc(l)}${sub ? `<div class="small muted">${esc(sub)}</div>` : ''}</span><b>${m(v)}</b></div>`;
+  $('#app').innerHTML = `
+    <div class="m-head" style="justify-content:space-between"><h2 style="font-size:22px;padding:8px 4px 4px">สลิป</h2>
+      <button class="m-back" id="sh" aria-label="ซ่อนตัวเลข">${ic(SLP.hide ? '<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.5M6.6 6.6C4.3 8.1 3 12 3 12s4 6 9 6c1.4 0 2.7-.3 3.8-.9"/>' : '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button></div>
+    <div class="m-seg" id="sk" style="margin-top:8px">${[['salary', 'เงินเดือน'], ['commission', 'ค่าคอม']].map(([k, l]) => `<button data-k="${k}" class="${SLP.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    ${!S ? `<div class="m-req center muted" style="margin-top:14px">ยังไม่มีสลิป${SLP.kind === 'commission' ? 'ค่าคอม' : ''} · สลิปจะขึ้นหลังวันจ่าย</div>` : `
+    <div class="m-chipsx" id="sm" style="margin-top:12px">${L.map((x, i) => `<button class="m-type ${i === SLP.i ? 'on' : ''}" data-i="${i}" style="min-width:auto"><small>${esc(x.year)}</small><b style="font-size:15px">${esc(x.month)}</b></button>`).join('')}</div>
+    <div class="m-dark" style="margin-top:12px">
+      <div class="m-row"><div class="m-date">${SLP.kind === 'salary' ? 'เงินเดือนงวด' : 'ค่าคอมยอดขาย'} ${esc(S.month)} ${esc(S.year)}</div><span class="m-st in">จ่ายแล้ว ${esc(S.paid)}</span></div>
+      <div><div class="m-date">รับสุทธิ</div><div style="font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1">${m(S.net)} <span style="font-size:16px;color:#D9C7CD">บาท</span></div></div>
+      <div class="m-chips"><span class="m-chip">${esc(S.period)}</span><span class="m-chip">โอนเข้า ${esc(S.bank)}</span></div>
+    </div>
+    <div class="m-form" style="gap:0"><b style="padding-bottom:6px">รายได้</b>${S.income.map(x => row(x[0], x[1], x[2])).join('')}
+      <div class="m-row" style="padding:10px 0;border-top:1.5px solid var(--ink)"><b>รวมรายได้</b><b>${m(S.income.reduce((a, x) => a + x[1], 0))}</b></div></div>
+    <div class="m-form" style="gap:0"><b style="padding-bottom:6px">รายการหัก</b>${S.deduct.map(x => row(x[0], x[1], x[2])).join('') || '<div class="small muted">ไม่มี</div>'}
+      <div class="m-row" style="padding:10px 0;border-top:1.5px solid var(--ink)"><b>รวมหัก</b><b style="color:var(--red)">${m(S.deduct.reduce((a, x) => a + x[1], 0))}</b></div></div>
+    ${S.ytd ? `<div class="m-bento" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['รายได้สะสมปีนี้', S.ytd.income], ['ภาษีสะสม', S.ytd.tax], ['ประกันสังคมสะสม', S.ytd.sso]].map(([l, v]) =>
+      `<div class="m-white" style="padding:12px"><span class="small muted">${l}</span><b style="font-size:15px">${m(v)}</b></div>`).join('')}</div>` : ''}
+    <div style="height:14px"></div><button class="m-dkbtn" id="spdf">ดาวน์โหลดสลิป (PDF)</button>
+    <div class="small muted center" style="margin-top:10px">สลิปนี้เห็นเฉพาะคุณ · สงสัยยอด ส่งเรื่องในโหมดกระซิบได้</div>`}`;
+  $('#sh').onclick = () => { SLP.hide = !SLP.hide; renderSlip(); };
+  $('#sk').onclick = e => { const b = e.target.closest('button'); if (b) { SLP.kind = b.dataset.k; SLP.i = 0; renderSlip(); } };
+  if ($('#sm')) $('#sm').onclick = e => { const b = e.target.closest('button'); if (b) { SLP.i = +b.dataset.i; renderSlip(); } };
+  if ($('#spdf')) $('#spdf').onclick = () => S.pdf ? window.open(S.pdf, '_blank') : toast('ไฟล์ PDF ยังไม่พร้อม');
+}
+
 // ---------- คำขอของฉัน ----------
 function pill(s) {
   const c = { 'รออนุมัติ': 'p-wait', 'อนุมัติ': 'p-ok', 'ไม่อนุมัติ': 'p-no', 'ยกเลิก': 'p-cancel' }[s] || 'p-cancel';
@@ -921,11 +955,11 @@ function admOverview(A) {
         <h3 style="margin-top:18px">กำลังจะมาถึง</h3>
         ${A.upcoming.map(u => `<div class="up"><div class="d"><b>${esc(u.day)}</b><small>${esc(u.mon)}</small></div><div><b>${esc(u.name)}</b><div class="small muted">${esc(u.note)}</div></div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีวันหยุดที่เลือกไว้</p>'}
         ${(() => { const L = A.balances.map(p => ({ n: p.nick, d: (p.items.find(i => i.type === 'หยุดชดเชย') || {}).leftDays || 0 })).filter(x => x.d > 0);
-          return L.length ? `<div class="a-warn" style="margin-top:12px">หยุดชดเชยยังเหลือ: ${L.map(x => esc(x.n) + ' ' + x.d + ' วัน').join(' · ')}<div class="small">ไม่จ่ายเป็นเงิน · ระบบเตือนพนักงานทาง LINE ทุกต้นเดือน และวันที่ 15, 25 มี.ค.</div></div>` : ''; })()}
+          return L.length ? `<div class="a-warn" style="margin-top:12px">หยุดชดเชยยังเหลือ: ${L.map(x => esc(x.n) + ' ' + x.d + ' วัน').join(' · ')}<div class="small">ระบบเตือนพนักงานทาง LINE ทุกต้นเดือน และวันที่ 15, 25 มี.ค.</div></div>` : ''; })()}
         ${A.whispers ? `<div class="m-green" style="margin-top:12px;cursor:pointer" id="toWh"><span style="font-size:13px">โหมดกระซิบ</span><b style="font-size:22px">${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length} เรื่องใหม่</b><span style="font-size:12px">แตะเพื่อเปิดอ่าน</span></div>` : ''}</div>
       <div class="a-card wide"><h3>สิทธิ์ลาคงเหลือของพนักงาน · ปี ${Number(A.date.slice(0, 4)) + 543}</h3>
         <div class="scroll" style="overflow-x:auto"><table class="lt"><tr><th>พนักงาน</th>${types.map(t => `<th>${t}</th>`).join('')}</tr>${bal}</table></div>
-        <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป ไม่จ่ายเป็นเงิน</p></div>
+        <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป</p></div>
     </div>`;
   $('#hW').onclick = () => { ADM.shiftTab = 'weekly'; goSec('shift'); }; $('#hR').onclick = () => goSec('requests');
   if ($('#allR')) $('#allR').onclick = e => { e.preventDefault(); goSec('requests'); };
