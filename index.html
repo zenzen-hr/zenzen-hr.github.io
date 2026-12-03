@@ -178,6 +178,47 @@
   .nav button.on{color:var(--magenta);font-weight:600}
   .nav button.plus{min-width:52px;width:52px;border-radius:26px;background:var(--magenta);color:#fff}
   .nav button.plus.on{box-shadow:0 0 0 4px var(--magenta-soft)}
+  /* ===== แดชบอร์ดแบบทันสมัย ===== */
+  body.adm .wrap{max-width:1180px}
+  .a-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .a-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .a-brand i{width:36px;height:36px;border-radius:12px;background:var(--magenta);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}
+  .a-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+  .a-tabs button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#fff;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer}
+  .a-tabs button.on{background:var(--ink);color:#fff}
+  .a-tabs b{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:var(--magenta);color:#fff;font-size:11px;padding:0 5px}
+  .a-hero{margin-top:14px;background:#2B2126;color:#fff;border-radius:28px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+  .a-hero h1{margin:4px 0 0;font-size:26px;line-height:1.2}
+  .a-hero .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .a-hero .btns button{border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+  .a-grid{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+  .a-card{background:#fff;border-radius:24px;padding:18px;min-width:0}
+  .a-card h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .a-card.wide{grid-column:1/-1}
+  .a-big{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .a-tl{display:flex;justify-content:space-between;gap:6px;margin-top:14px}
+  .a-tl div{flex:1;background:var(--bg);border-radius:14px;padding:10px;font-size:12px;color:var(--muted)}
+  .a-tl b{display:block;font-size:14px;color:var(--ink)}
+  .a-bars{display:flex;align-items:flex-end;gap:12px;height:130px;margin-top:8px}
+  .a-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+  .a-bars .st{width:100%;max-width:44px;display:flex;flex-direction:column-reverse;border-radius:10px;overflow:hidden;background:var(--bg)}
+  .a-bars .st i{display:block}
+  .a-leg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}.a-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .a-wk{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}
+  .a-wk th{font-weight:500;color:var(--muted);padding:4px}
+  .a-wk td{text-align:center}
+  .a-wk td:first-child{text-align:left;white-space:nowrap;padding-right:6px}
+  .a-wk button{width:100%;min-width:38px;height:40px;border:0;border-radius:12px;background:var(--bg);font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+  .a-wk button.off{background:var(--magenta);color:#fff;font-weight:600}
+  .a-wk button.chg{box-shadow:0 0 0 2px var(--ink) inset}
+  .a-wk button:disabled{background:repeating-linear-gradient(45deg,#F1ECEA,#F1ECEA 6px,#E9E2DF 6px,#E9E2DF 12px);cursor:not-allowed}
+  .a-wk .cnt{font-weight:700}.a-wk .low{color:var(--red)}
+  .a-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .a-row:first-child{border-top:0}
+  .a-row .g{flex:1;min-width:0}
+  .a-chk{width:22px;height:22px;accent-color:var(--magenta);flex:none}
+  .a-warn{background:var(--amber-soft);color:var(--amber);border-radius:14px;padding:10px 14px;font-size:13px}
+  .a-ok{background:var(--green-soft);color:var(--green);border-radius:14px;padding:10px 14px;font-size:13px}
 </style>
 </head>
 <body>
@@ -250,7 +291,7 @@ function render() {
   if (ME.bindStatus !== 'ใช้งาน') { nav(false); return renderPending(); }
   if (ME.adminOnly) { nav(false); TAB = 'admin'; return renderAdmin(); }
   if (TAB === 'checkin') { nav(false); return renderCheckin(); }
-  nav(true);
+  nav(true); if (TAB !== 'admin') document.body.classList.remove('adm');
   $('#tabAdmin').classList.toggle('hidden', !ME.isApprover);
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB || (b.dataset.tab === 'new' && ['leave', 'fix', 'swap', 'ot'].includes(TAB))));
   const pend = (ME.requests || []).filter(r => r.status === 'รออนุมัติ').length;
@@ -771,97 +812,111 @@ function renderMine() {
   });
 }
 
-// ---------- แดชบอร์ดผู้ดูแล / ผู้อนุมัติ ----------
+// ---------- แดชบอร์ดผู้ดูแล / ผู้อนุมัติ (แบบทันสมัย) ----------
 const initial = s => esc(String(s || '?').replace(/^พี่/, '').replace(/^[เแโใไ]/, '').charAt(0));
-async function renderAdmin() {
-  $('#app').innerHTML = '<div class="spin"></div><p class="center muted">กำลังโหลดแดชบอร์ด…</p>';
-  let A;
-  try { A = await api('admin'); }
-  catch (e) { $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><p class="muted">${esc(e.message)}</p><button class="btn ghost" onclick="renderAdmin()">ลองใหม่</button></div>`; return; }
-  const S = A.summary, pending = A.binds.length + A.requests.length;
-  const dateText = new Date(A.date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-
-  const present = A.today.filter(t => t.in);
-  const absent = A.today.filter(t => !t.in);
-  const ppl = list => list.map(t => `
-    <div class="pp">
-      <div class="av ${t.out ? 'done' : (t.in ? '' : 'off')}">${initial(t.nick)}</div>
-      <div class="grow"><b>${esc(t.nick)}</b> <span class="small muted">${esc(t.code)}${t.wfh ? ' · 🏠 จากบ้าน' : ''}</span>
-        <div class="small muted">${t.in ? 'เข้า ' + esc(t.in) + (t.out ? ' · ออก ' + esc(t.out) : '') : esc(t.leaveNote || '')}</div>
-        ${t.flags ? `<div class="small" style="color:var(--amber)">🚩 ${esc(t.flags)}</div>` : ''}</div>
-      <div style="text-align:right">${pill2(t.status)}
-        ${t.selfie ? `<div class="small"><a href="${esc(t.selfie)}" target="_blank" style="color:var(--magenta)">เซลฟี่</a></div>` : ''}</div>
-    </div>`).join('');
-
-  const binds = A.binds.map(b => `
-    <div class="item"><b>${esc(b.nick)}</b> <span class="small muted">${esc(b.code)} · ${esc(b.role)}</span>
-      <div class="small muted">ขอผูกบัญชี LINE · ${esc(b.at)}</div>
-      <div class="grid2" style="margin-top:8px"><button class="btn no" data-bind="${esc(b.code)}" data-ok="0">ปฏิเสธ</button>
-      <button class="btn ok" data-bind="${esc(b.code)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
-  const reqs = A.requests.map(r => `
-    <div class="item">
-      <div class="row" style="justify-content:space-between"><b>${esc(r.nick)} · ${esc(r.type)}</b><span class="small muted">${esc(r.amountText)}</span></div>
+let ADM = { sec: 'overview', A: null, wk: {}, hol: null, holYear: null };
+const DAYS7 = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
+const DSH = { 'จันทร์': 'จ.', 'อังคาร': 'อ.', 'พุธ': 'พ.', 'พฤหัสบดี': 'พฤ.', 'ศุกร์': 'ศ.', 'เสาร์': 'ส.', 'อาทิตย์': 'อา.' };
+async function renderAdmin(refresh = true) {
+  document.body.classList.add('adm');
+  if (refresh || !ADM.A) {
+    $('#app').innerHTML = '<div class="spin"></div><p class="center muted">กำลังโหลดแดชบอร์ด…</p>';
+    try { ADM.A = await api('admin'); ADM.wk = {}; }
+    catch (e) { $('#app').innerHTML = `<div class="a-card center" style="margin-top:40px"><p class="muted">${esc(e.message)}</p><button class="m-sm" onclick="renderAdmin()">ลองใหม่</button></div>`; return; }
+  }
+  const A = ADM.A, pending = A.binds.length + A.requests.length;
+  const newWh = (A.whispers || []).filter(w => w.status !== 'ตอบแล้ว').length;
+  const secs = [['overview', 'ภาพรวม'], ['requests', 'คำขอ', pending], ['weekly', 'วันหยุดพนักงาน'], ['holidays', 'วันหยุดนักขัตฤกษ์']]
+    .concat(A.whispers ? [['whisper', 'โหมดกระซิบ', newWh]] : []);
+  $('#app').innerHTML = `
+    <div class="a-top"><div class="a-brand"><i>Z</i>ZENZEN HR</div>
+      <button class="m-sm" id="rf" style="background:#fff;color:var(--ink)">↻ รีเฟรช</button></div>
+    <div class="a-tabs" id="secs">${secs.map(([k, l, n]) => `<button data-s="${k}" class="${ADM.sec === k ? 'on' : ''}">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
+    <div id="sec"></div>`;
+  $('#rf').onclick = () => renderAdmin(true);
+  $('#secs').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.sec = b.dataset.s; renderAdmin(false); } };
+  ({ overview: admOverview, requests: admRequests, weekly: admWeekly, holidays: admHolidays, whisper: admWhisper }[ADM.sec] || admOverview)(A);
+}
+const goSec = s => { ADM.sec = s; renderAdmin(false); window.scrollTo(0, 0); };
+function pill2(s) {
+  const c = s === 'ตรงเวลา' || s === 'กลับแล้ว' ? 'p-ok' : /^สาย/.test(s) ? 'p-wait' : s === 'ยังไม่มา' ? 'p-no' : 'p-cancel';
+  return `<span class="pill ${c}">${esc(s)}</span>`;
+}
+function reqCard(r, short) {
+  return `<div class="a-row"><div class="m-av" style="width:38px;height:38px;font-size:14px">${initial(r.nick)}</div>
+    <div class="g"><b>${esc(r.nick)} · ${esc(r.type)}</b> <span class="small muted">${esc(r.amountText)}</span>
       <div class="small muted">${esc(r.range)} · ยื่น ${esc(r.at)}</div>
-      ${r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
+      ${!short && r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
       ${r.rule && r.rule !== 'ผ่าน' ? `<div class="small" style="color:var(--amber)">⚠️ ${esc(r.rule)}</div>` : '<div class="small" style="color:var(--green)">✓ ผ่านกติกา</div>'}
-      <div class="grid2" style="margin-top:8px"><button class="btn no" data-req="${esc(r.id)}" data-ok="0">ไม่อนุมัติ</button>
-      <button class="btn ok" data-req="${esc(r.id)}" data-ok="1">อนุมัติ</button></div></div>`).join('');
-
-  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน'];
-  const bal = A.balances.map(p => `<tr><td><b>${esc(p.nick)}</b><div class="small muted">${esc(p.tenure || '')}</div></td>${
-    types.map(t => { const it = p.items.find(i => i.type === t) || {};
+      ${short ? '' : `<div class="grid2" style="margin-top:8px"><button class="btn no" data-req="${esc(r.id)}" data-ok="0">ไม่อนุมัติ</button>
+        <button class="btn ok" data-req="${esc(r.id)}" data-ok="1">อนุมัติ</button></div>`}</div></div>`;
+}
+function payPeriod() {
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), d = t.getDate();
+  const start = d >= 26 ? new Date(y, m, 26) : new Date(y, m - 1, 26), end = new Date(start.getFullYear(), start.getMonth() + 1, 25);
+  const pay = new Date(end.getFullYear(), end.getMonth() + 1, 0);
+  const com = d <= 15 ? new Date(y, m, 15) : new Date(y, m + 1, 15), comOf = new Date(com.getFullYear(), com.getMonth() - 1, 1);
+  const f = (x, o) => x.toLocaleDateString('th-TH', o || { day: 'numeric', month: 'short' });
+  return { label: f(end, { month: 'short', year: 'numeric' }), day: Math.floor((t - start) / 864e5) + 1, len: Math.round((end - start) / 864e5) + 1,
+    com: f(com), comOf: f(comOf, { month: 'short' }), close: f(end), pay: f(pay) };
+}
+function admOverview(A) {
+  const S = A.summary, pending = A.requests.length + A.binds.length;
+  const dateText = new Date(A.date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+  const present = A.today.filter(t => t.in), offNames = A.today.filter(t => t.status === 'หยุดประจำ').map(t => t.nick);
+  const P = payPeriod(), att = A.attendance || [], maxA = Math.max(1, ...att.map(w => w.onTime + w.late));
+  const ppl = A.today.map(t => `<div class="a-row"><div class="m-av" style="width:38px;height:38px;font-size:14px;${t.in ? '' : 'background:#EEE;color:#888'}">${initial(t.nick)}</div>
+      <div class="g"><b>${esc(t.nick)}</b> <span class="small muted">${t.wfh ? '🏠 จากบ้าน' : ''}</span>
+        <div class="small muted">${t.in ? 'เข้า ' + esc(t.in) + (t.out ? ' · ออก ' + esc(t.out) : '') : esc(t.leaveNote || '')}${t.flags ? ` · <span style="color:var(--amber)">${esc(t.flags)}</span>` : ''}</div></div>
+      <div style="text-align:right">${pill2(t.status)}${t.selfie ? `<div class="small"><a href="${esc(t.selfie)}" target="_blank" style="color:var(--magenta)">เซลฟี่</a></div>` : ''}</div></div>`).join('');
+  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'หยุดชดเชย'];
+  const bal = A.balances.map(p => `<tr><td><b>${esc(p.nick)}</b><div class="small muted">${esc(p.tenure || '')}</div></td>${types.map(t => {
+      const it = p.items.find(i => i.type === t) || {};
       if (t === 'พักร้อน' && !it.total) return '<td class="small muted">ยังไม่ได้สิทธิ์</td>';
       const low = it.total && it.leftDays <= Math.max(1, it.total * 0.2);
-      return `<td class="${low ? 'low' : ''}">${esc(it.left || '-')}<div class="small muted">/ ${it.total ?? '-'}</div></td>`; }).join('')}</tr>`).join('');
-
-  const up = A.upcoming.map(u => `<div class="up"><div class="d"><b>${esc(u.day)}</b><small>${esc(u.mon)}</small></div>
-    <div><b>${esc(u.name)}</b><div class="small muted">${esc(u.note)}</div></div></div>`).join('');
-
-  $('#app').innerHTML = `
-    <div class="hero">
-      <div class="row" style="justify-content:space-between"><small>${esc(dateText)}${A.doctorDay ? ' · หมอเข้า' : ''}</small>
-        <button class="refresh" id="rf">↻ รีเฟรช</button></div>
-      <h1>สวัสดีค่ะ ${esc(ME.emp?.nick || ME.displayName)}</h1>
-      <div class="small" style="opacity:.85">กะวันนี้ ${esc(A.shift)}${pending ? ` · มีเรื่องรออนุมัติ ${pending} รายการ` : ' · ไม่มีเรื่องค้าง'}</div>
-      <div class="stats">
-        <div><b>${S.present}<small style="font-size:13px;opacity:.7">/${S.total}</small></b><span>มาแล้ว</span></div>
-        <div><b>${S.late}</b><span>สาย</span></div>
-        <div><b>${S.leave + S.off}</b><span>ลา/หยุด</span></div>
-        <div><b>${S.notYet}</b><span>ยังไม่มา</span></div>
-      </div>
-    </div>
-
-    ${pending ? `<div class="card"><h3>รออนุมัติ<span class="badge">${pending}</span></h3>${binds}${reqs}</div>` : ''}
-
-    ${A.whispers ? `<div class="card"><h3>โหมดกระซิบ${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length ? `<span class="badge">${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length} ใหม่</span>` : ''}</h3>
-      ${A.whispers.map(w => `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(w.id)} · ${esc(w.cat)}</b>
-          <span class="pill ${w.status === 'ตอบแล้ว' ? 'p-ok' : 'p-wait'}">${esc(w.status)}</span></div>
-        <div class="small muted">${esc(w.who)} · ${esc(w.wish)} · ${esc(w.at)}</div>
-        <div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(w.text)}</div>
-        ${w.reply ? `<div class="small" style="color:var(--green);margin-top:4px">ตอบแล้ว: ${esc(w.reply)}</div>`
-          : `<button class="btn ghost" style="margin-top:8px;padding:10px" data-wh="${esc(w.id)}">ตอบกลับ</button>`}</div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีเรื่อง</p>'}
-      <p class="small muted" style="margin:10px 0 0">เห็นเฉพาะผู้ดูแลระบบ · คำตอบจะแสดงให้ผู้ส่งเห็นในแอป</p></div>` : ''}
-
-    <div class="card"><h3>อยู่ในคลินิกวันนี้ (${present.length})</h3>
-      ${ppl(present) || '<p class="small muted" style="margin:0">ยังไม่มีใครลงเวลาเข้า</p>'}</div>
-
-    ${absent.length ? `<div class="card"><h3>ยังไม่มา / ลา / หยุด (${absent.length})</h3>${ppl(absent)}</div>` : ''}
-
-    <div class="card"><h3>สิทธิ์ลาคงเหลือ · ปี ${Number(A.date.slice(0, 4)) + 543}</h3>
-      <table class="lt"><tr><th>พนักงาน</th><th>ลาป่วย</th><th>ลากิจ</th><th>พักร้อน</th></tr>${bal}</table>
-      <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจลาเป็นชั่วโมงได้ (8 ชม. = 1 วัน)</p></div>
-
-    ${up ? `<div class="card"><h3>วันหยุดที่กำลังจะมาถึง</h3>${up}</div>` : ''}`;
-
-  $('#rf').onclick = renderAdmin;
-  document.querySelectorAll('[data-wh]').forEach(b => b.onclick = () => {
-    openSheet(`<h3 style="margin-top:0">ตอบเคส ${esc(b.dataset.wh)}</h3><textarea id="wr" placeholder="ข้อความถึงผู้ส่ง"></textarea>
-      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="wc0">กลับ</button><button class="btn primary" id="ws">ส่งคำตอบ</button></div>`);
-    $('#wc0').onclick = closeSheet;
-    $('#ws').onclick = async () => { const x = $('#ws'); x.disabled = true;
-      try { await api('whisperReply', { id: b.dataset.wh, reply: $('#wr').value }); closeSheet(); toast('ส่งคำตอบแล้ว'); renderAdmin(); }
-      catch (e) { toast(e.message); x.disabled = false; } };
-  });
+      return `<td class="${low ? 'low' : ''}">${esc(it.left || '0')}<div class="small muted">/ ${it.total ?? 0}</div></td>`; }).join('')}</tr>`).join('');
+  $('#sec').innerHTML = `
+    <div class="a-hero"><div><div class="small" style="color:#D9C7CD">${esc(dateText)} · ${A.doctorDay ? 'หมอเข้า' : 'ไม่มีหมอเข้า'}</div>
+        <h1>สวัสดีค่ะ ${esc(ME.emp?.nick || ME.displayName)}</h1>
+        <div class="small" style="color:#D9C7CD;margin-top:4px">กะวันนี้ ${esc(A.shift)} · ${pending ? `มีเรื่องรออนุมัติ ${pending} รายการ` : 'ไม่มีเรื่องค้าง'}</div></div>
+      <div class="btns"><button id="hW" style="background:#4A3A41;color:#fff">จัดวันหยุด</button>
+        <button id="hR" style="background:var(--magenta);color:#fff">อนุมัติคำขอ${pending ? ` (${pending})` : ''}</button></div></div>
+    <div class="a-grid">
+      <div class="a-card"><h3>อยู่ในคลินิกตอนนี้</h3>
+        <div class="a-big">${S.present}<span style="font-size:18px;color:var(--muted)"> / ${S.total} คน</span></div>
+        <div class="small muted" style="margin-top:6px">ตรงเวลา ${S.onTime} · สาย ${S.late} · ลา ${S.leave} · ยังไม่มา ${S.notYet}</div>
+        <div class="small muted">หยุดประจำ: ${offNames.length ? esc(offNames.join(' · ')) : '-'}</div>
+        <div style="margin-top:10px">${ppl}</div></div>
+      <div class="a-card"><h3>งวดเงินเดือน ${esc(P.label)}</h3>
+        <div class="a-big">วันที่ ${P.day}<span style="font-size:18px;color:var(--muted)"> จาก ${P.len}</span></div>
+        <div class="m-bar" style="margin-top:12px;height:8px"><i style="width:${Math.min(100, P.day / P.len * 100)}%;background:var(--magenta)"></i></div>
+        <div class="a-tl"><div>ค่าคอม ${esc(P.comOf)}<b>จ่าย ${esc(P.com)}</b></div><div>ปิดงวด<b>${esc(P.close)}</b></div><div>จ่ายเงินเดือน<b>${esc(P.pay)}</b></div></div>
+        <h3 style="margin-top:18px">การมาทำงาน 4 สัปดาห์</h3>
+        <div class="a-bars">${att.map(w => { const tot = w.onTime + w.late; return `<div><span class="small" style="font-weight:600">${tot}</span>
+          <div class="st" style="height:${Math.max(6, tot / maxA * 100)}%"><i style="height:${tot ? w.onTime / tot * 100 : 0}%;background:var(--green)"></i><i style="height:${tot ? w.late / tot * 100 : 0}%;background:#D99A2B"></i></div>
+          <span class="small muted">${esc(w.label)}</span></div>`; }).join('')}</div>
+        <div class="a-leg"><span><i style="background:var(--green)"></i>ตรงเวลา</span><span><i style="background:#D99A2B"></i>สาย</span><span>นับครั้งที่ลงเวลาเข้า</span></div></div>
+      <div class="a-card"><h3>คำขอรออนุมัติ ${A.requests.length ? `<a href="#" id="allR" class="small" style="color:var(--magenta)">ดูทั้งหมด</a>` : ''}</h3>
+        ${A.requests.slice(0, 3).map(r => reqCard(r, true)).join('') || '<p class="small muted" style="margin:0">ไม่มีคำขอค้าง</p>'}
+        ${A.binds.length ? `<div class="a-warn" style="margin-top:10px">มีคำขอผูกบัญชี ${A.binds.length} รายการ</div>` : ''}
+        <h3 style="margin-top:18px">กำลังจะมาถึง</h3>
+        ${A.upcoming.map(u => `<div class="up"><div class="d"><b>${esc(u.day)}</b><small>${esc(u.mon)}</small></div><div><b>${esc(u.name)}</b><div class="small muted">${esc(u.note)}</div></div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีวันหยุดที่เลือกไว้</p>'}
+        ${A.whispers ? `<div class="m-green" style="margin-top:12px;cursor:pointer" id="toWh"><span style="font-size:13px">โหมดกระซิบ</span><b style="font-size:22px">${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length} เรื่องใหม่</b><span style="font-size:12px">แตะเพื่อเปิดอ่าน</span></div>` : ''}</div>
+      <div class="a-card wide"><h3>สิทธิ์ลาคงเหลือของพนักงาน · ปี ${Number(A.date.slice(0, 4)) + 543}</h3>
+        <div class="scroll" style="overflow-x:auto"><table class="lt"><tr><th>พนักงาน</th>${types.map(t => `<th>${t}</th>`).join('')}</tr>${bal}</table></div>
+        <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป</p></div>
+    </div>`;
+  $('#hW').onclick = () => goSec('weekly'); $('#hR').onclick = () => goSec('requests');
+  if ($('#allR')) $('#allR').onclick = e => { e.preventDefault(); goSec('requests'); };
+  if ($('#toWh')) $('#toWh').onclick = () => goSec('whisper');
+}
+function admRequests(A) {
+  const binds = A.binds.map(b => `<div class="a-row"><div class="m-av" style="width:38px;height:38px;font-size:14px">${initial(b.nick)}</div>
+    <div class="g"><b>${esc(b.nick)}</b> <span class="small muted">${esc(b.code)} · ${esc(b.role)}</span><div class="small muted">ขอผูกบัญชี LINE · ${esc(b.at)}</div>
+    <div class="grid2" style="margin-top:8px"><button class="btn no" data-bind="${esc(b.code)}" data-ok="0">ปฏิเสธ</button><button class="btn ok" data-bind="${esc(b.code)}" data-ok="1">อนุมัติ</button></div></div></div>`).join('');
+  $('#sec').innerHTML = `<div class="a-grid">
+    ${binds ? `<div class="a-card"><h3>คำขอผูกบัญชี</h3>${binds}</div>` : ''}
+    <div class="a-card ${binds ? '' : 'wide'}"><h3>คำขอรออนุมัติ (${A.requests.length})</h3>${A.requests.map(r => reqCard(r)).join('') || '<p class="small muted" style="margin:0">ไม่มีคำขอค้าง 🎉</p>'}</div></div>`;
   document.querySelectorAll('[data-bind]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api('approveBind', { code: b.dataset.bind, approve: b.dataset.ok === '1' }); toast('บันทึกแล้ว'); renderAdmin(); }
@@ -875,17 +930,105 @@ async function renderAdmin() {
       catch (e) { toast(e.message); btn.disabled = false; }
     };
     if (approve) return send('', b);
-    openSheet(`<h3 style="margin-top:0">เหตุผลที่ไม่อนุมัติ</h3>
-      <textarea id="note" placeholder="เช่น วันนั้นคนไม่พอ ขอเลื่อนเป็นวันอื่น"></textarea>
-      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="nCancel">กลับ</button>
-      <button class="btn primary" id="nSend">ยืนยัน</button></div>`);
+    openSheet(`<h3 style="margin-top:0">เหตุผลที่ไม่อนุมัติ</h3><textarea id="note" placeholder="เช่น วันนั้นคนไม่พอ ขอเลื่อนเป็นวันอื่น"></textarea>
+      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="nCancel">กลับ</button><button class="btn primary" id="nSend">ยืนยัน</button></div>`);
     $('#nCancel').onclick = closeSheet;
     $('#nSend').onclick = () => { const n = $('#note').value.trim(); if (!n) return toast('กรุณาใส่เหตุผล'); send(n, $('#nSend')); };
   });
 }
-function pill2(s) {
-  const c = s === 'ตรงเวลา' || s === 'กลับแล้ว' ? 'p-ok' : /^สาย/.test(s) ? 'p-wait' : s === 'ยังไม่มา' ? 'p-no' : 'p-cancel';
-  return `<span class="pill ${c}">${esc(s)}</span>`;
+function admWeekly(A) {
+  const doc = d => (A.doctorDays || '').includes(d.slice(0, 3));
+  const cur = p => ADM.wk[p.code] ?? (DAYS7.find(d => p.off.includes(d.slice(0, 3))) || '');
+  const atClinic = (p, d) => !p.wfh || (p.clinicDays || '').includes(d.slice(0, 3));
+  const cnt = DAYS7.map(d => A.weekly.filter(p => atClinic(p, d) && cur(p) !== d).length);
+  const low = DAYS7.map((d, i) => !doc(d) && cnt[i] < A.minStaff);
+  const changes = A.weekly.filter(p => ADM.wk[p.code] !== undefined && ADM.wk[p.code] !== (DAYS7.find(d => p.off.includes(d.slice(0, 3))) || ''));
+  const consec = changes.map(p => { const o = DAYS7.findIndex(d => p.off.includes(d.slice(0, 3))), n = DAYS7.indexOf(ADM.wk[p.code]);
+    return o >= 0 && n > o && 6 + (n - o) > A.maxConsec ? `${p.nick} สัปดาห์ที่เปลี่ยนจะทำงานติดกัน ${6 + n - o} วัน` : ''; }).filter(Boolean);
+  const t = new Date(), nm = new Date(t); nm.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
+  const effDef = new Date(nm.getTime() - nm.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  $('#sec').innerHTML = `<div class="a-grid">
+    <div class="a-card wide"><h3>วันหยุดประจำสัปดาห์ของพนักงาน</h3>
+      <div class="small muted" style="margin:-4px 0 10px">แตะช่องวันเพื่อตั้งเป็นวันหยุดของคนนั้น · วันหมอเข้า (${esc(A.doctorDays)}) เลือกไม่ได้ · คนทำงานจากบ้านไม่นับเป็นคนในคลินิก</div>
+      <div style="overflow-x:auto"><table class="a-wk"><tr><th style="text-align:left">พนักงาน</th>${DAYS7.map(d => `<th>${DSH[d]}</th>`).join('')}</tr>
+        ${A.weekly.map(p => `<tr><td><b>${esc(p.nick)}</b><div class="small muted">${p.wfh ? '🏠 จากบ้าน' : esc(p.code)}</div></td>${DAYS7.map(d => {
+          const off = cur(p) === d, chg = ADM.wk[p.code] !== undefined && off && changes.includes(p);
+          return `<td><button data-c="${esc(p.code)}" data-d="${d}" class="${off ? 'off' : ''} ${chg ? 'chg' : ''}" ${doc(d) ? 'disabled' : ''}>${off ? 'หยุด' : ''}</button></td>`; }).join('')}</tr>`).join('')}
+        <tr><td class="small muted">คนในคลินิก</td>${cnt.map((c, i) => `<td class="cnt ${low[i] ? 'low' : ''}">${c}</td>`).join('')}</tr></table></div></div>
+    <div class="a-card"><h3>การเปลี่ยนที่ยังไม่บันทึก</h3>
+      ${changes.map(p => `<div class="a-row"><div class="g"><b>${esc(p.nick)}</b><div class="small muted">${esc(p.off || 'ไม่มี')} → <b style="color:var(--magenta)">${esc(ADM.wk[p.code])}</b></div></div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มี ลองแตะช่อง จ. พ. พฤ. หรือ ศ. ของใครก็ได้</p>'}
+      <div class="m-f" style="margin-top:12px"><label for="eff">มีผลตั้งแต่</label><input type="date" id="eff" value="${effDef}"></div>
+      <div style="height:12px"></div><button class="m-dkbtn" id="saveWk" ${changes.length && !low.some(Boolean) ? '' : 'disabled'}>บันทึกและแจ้งพนักงาน</button></div>
+    <div class="a-card"><h3>ระบบเช็คให้ก่อนบันทึก</h3>
+      <div class="${low.some(Boolean) ? 'a-warn' : 'a-ok'}">${low.some(Boolean) ? `วัน${DAYS7.filter((d, i) => low[i]).join(', ')} มีคนในคลินิกต่ำกว่า ${A.minStaff} คน` : `✓ ทุกวันปกติมีคนอย่างน้อย ${A.minStaff} คน`}</div>
+      <div class="a-ok" style="margin-top:8px">✓ ห้ามหยุดวันหมอเข้า (ระบบล็อกไว้)</div>
+      <div class="${consec.length ? 'a-warn' : 'a-ok'}" style="margin-top:8px">${consec.length ? '⚠️ ' + esc(consec.join(' · ')) + ` (เกิน ${A.maxConsec} วัน) ควรให้หยุดเพิ่มในสัปดาห์นั้น` : `✓ ไม่มีใครทำงานติดกันเกิน ${A.maxConsec} วัน`}</div>
+      <div class="small muted" style="margin-top:10px">บันทึกแล้วพนักงานที่ถูกเปลี่ยนได้แจ้งเตือนทาง LINE พร้อมวันที่มีผล</div></div></div>`;
+  $('#sec').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ADM.wk[b.dataset.c] = b.dataset.d; admWeekly(A); });
+  $('#saveWk').onclick = async () => { const x = $('#saveWk'); x.disabled = true;
+    try { const r = await api('saveWeeklyOff', { effective: $('#eff').value, changes: changes.map(p => ({ code: p.code, day: ADM.wk[p.code] })) });
+      toast(`บันทึกแล้ว ${r.saved} คน และแจ้งทาง LINE แล้ว`); renderAdmin(); }
+    catch (e) { toast(e.message, 5000); x.disabled = false; } };
+}
+async function admHolidays(A) {
+  const y0 = new Date().getFullYear();
+  ADM.holYear = ADM.holYear || (new Date().getMonth() >= 9 ? y0 + 1 : y0);
+  if (!ADM.hol || ADM.hol.year !== ADM.holYear) {
+    $('#sec').innerHTML = '<div class="spin"></div>';
+    try { ADM.hol = await api('holidays', { year: ADM.holYear }); } catch (e) { $('#sec').innerHTML = `<div class="a-card">${esc(e.message)}</div>`; return; }
+  }
+  const H = ADM.hol, L = H.list;
+  const dow = v => ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(v + 'T00:00:00').getDay()];
+  const isDoc = v => (H.doctorDays || '').includes(dow(v).slice(0, 3));
+  const on = L.filter(h => h.on), docN = on.filter(h => isDoc(h.date) && h.open).length;
+  const may1 = v => v.slice(5) === '05-01';
+  $('#sec').innerHTML = `<div class="a-grid">
+    <div class="a-card wide"><div class="m-row" style="flex-wrap:wrap"><h3 style="margin:0">วันหยุดนักขัตฤกษ์ของบริษัท · ปี ${H.year + 543}</h3>
+        <div class="m-seg" id="yr" style="min-width:200px">${[y0, y0 + 1].map(y => `<button data-y="${y}" class="${y === H.year ? 'on' : ''}">${y + 543}</button>`).join('')}</div></div>
+      <div class="small muted" style="margin:8px 0 0">ติ๊กเลือกวันที่บริษัทให้เป็นวันหยุด คลินิกเปิดทุกวัน · วันที่เลือกแบบ "เปิด" ทุกคนได้เครดิตหยุดชดเชย 1 วัน · แบบ "ปิด" ทุกคนหยุดวันนั้น</div></div>
+    <div class="a-card"><h3>เลือกแล้ว</h3><div class="a-big">${on.length}<span style="font-size:18px;color:var(--muted)"> / ขั้นต่ำ 13 วัน</span></div>
+      <div class="${on.length >= 13 ? 'a-ok' : 'a-warn'}" style="margin-top:10px">${on.length >= 13 ? '✓ ครบตามกฎหมาย' : `ยังขาดอีก ${13 - on.length} วัน`}</div></div>
+    <div class="a-card"><h3>ตรงวันหมอเข้า</h3><div class="a-big">${docN}<span style="font-size:18px;color:var(--muted)"> วัน</span></div>
+      <div class="small muted" style="margin-top:10px">วันเหล่านี้ต้องมีคนครบ ให้พนักงานใช้เครดิตในวัน จ./พ./พฤ./ศ. แทน</div></div>
+    <div class="a-card"><h3>กติกาที่ระบบล็อกไว้</h3><div class="small">• วันแรงงาน 1 พ.ค. ต้องมีเสมอ<br>• เลือกน้อยกว่า 13 วัน กดบันทึกไม่ได้<br>• เครดิตใช้ได้ถึง 31 มี.ค. ${H.year + 544}</div></div>
+    <div class="a-card wide"><h3>รายการวันหยุด (${L.length})</h3>
+      ${L.map((h, i) => `<div class="a-row"><input type="checkbox" class="a-chk" data-on="${i}" ${h.on ? 'checked' : ''} ${may1(h.date) ? 'disabled' : ''}>
+        <div style="width:74px;flex:none"><b>${new Date(h.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })}</b><div class="small muted">${dow(h.date)}</div></div>
+        <div class="g"><b>${esc(h.name)}</b><div class="small muted">${esc(h.src)}${isDoc(h.date) ? ' · <span style="color:var(--magenta)">วันหมอเข้า</span>' : ''}</div>
+        <select data-open="${i}" style="width:auto;padding:6px 8px;border-radius:10px;margin-top:6px;font-size:13px">${[['1', 'เปิด · ได้เครดิต'], ['0', 'ปิด · ทุกคนหยุด']].map(([v, l]) => `<option value="${v}" ${(h.open ? '1' : '0') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+        ${/บริษัท/.test(h.src) ? `<button class="m-back" data-del="${i}" aria-label="ลบ" style="width:36px;height:36px">${ic(IC.x, 16)}</button>` : ''}</div>`).join('') || '<p class="small muted">ยังไม่มีรายการปีนี้ เพิ่มเองด้านล่างได้</p>'}
+      <div class="m-f" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px;align-items:end">
+        <div><label for="hd">วันที่</label><input type="date" id="hd"></div><div><label for="hn">ชื่อวันหยุด</label><input id="hn" placeholder="เช่น หยุดต่อปีใหม่"></div>
+        <div><label for="ho">คลินิกวันนั้น</label><select id="ho"><option value="1">เปิด · ได้เครดิต</option><option value="0">ปิด · ทุกคนหยุด</option></select></div>
+        <button class="m-sm" id="hadd" style="height:48px;align-self:end">+ เพิ่ม</button></div>
+      <div style="height:16px"></div><button class="m-dkbtn" id="hsave" ${on.length >= 13 ? '' : 'disabled'}>บันทึกและประกาศให้พนักงาน</button></div></div>`;
+  $('#yr').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.holYear = +b.dataset.y; admHolidays(A); } };
+  $('#sec').querySelectorAll('[data-on]').forEach(c => c.onchange = () => { L[+c.dataset.on].on = c.checked; admHolidays(A); });
+  $('#sec').querySelectorAll('[data-open]').forEach(c => c.onchange = () => { L[+c.dataset.open].open = c.value === '1'; admHolidays(A); });
+  $('#sec').querySelectorAll('[data-del]').forEach(c => c.onclick = () => { L.splice(+c.dataset.del, 1); admHolidays(A); });
+  $('#hadd').onclick = () => { const d = $('#hd').value, n = $('#hn').value.trim();
+    if (!d || !n) return toast('ใส่วันที่และชื่อวันหยุด'); if (+d.slice(0, 4) !== H.year) return toast('วันที่ต้องอยู่ในปี ' + (H.year + 543));
+    L.push({ date: d, name: n, src: 'บริษัทเพิ่มเอง', on: true, open: $('#ho').value === '1' }); L.sort((a, b) => a.date.localeCompare(b.date)); admHolidays(A); };
+  $('#hsave').onclick = async () => { const x = $('#hsave'); x.disabled = true;
+    try { const r = await api('saveHolidays', { year: H.year, list: L }); toast(`บันทึกแล้ว ${r.saved} วัน`); ADM.hol = null; renderAdmin(); }
+    catch (e) { toast(e.message, 5000); x.disabled = false; } };
+}
+function admWhisper(A) {
+  $('#sec').innerHTML = `<div class="a-grid"><div class="a-card wide"><h3>โหมดกระซิบ</h3>
+    ${(A.whispers || []).map(w => `<div class="a-row" style="align-items:flex-start"><div class="g"><div class="m-row"><b>${esc(w.id)} · ${esc(w.cat)}</b>
+        <span class="pill ${w.status === 'ตอบแล้ว' ? 'p-ok' : 'p-wait'}">${esc(w.status)}</span></div>
+      <div class="small muted">${esc(w.who)} · ${esc(w.wish)} · ${esc(w.at)}</div>
+      <div style="white-space:pre-wrap;margin-top:6px">${esc(w.text)}</div>
+      ${w.reply ? `<div class="a-ok" style="margin-top:8px">ตอบแล้ว: ${esc(w.reply)}</div>` : `<button class="m-sm" style="margin-top:8px" data-wh="${esc(w.id)}">ตอบกลับ</button>`}</div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีเรื่อง</p>'}
+    <p class="small muted" style="margin:12px 0 0">เห็นเฉพาะผู้ดูแลระบบ · คำตอบจะแสดงให้ผู้ส่งเห็นในแอป</p></div></div>`;
+  document.querySelectorAll('[data-wh]').forEach(b => b.onclick = () => {
+    openSheet(`<h3 style="margin-top:0">ตอบเคส ${esc(b.dataset.wh)}</h3><textarea id="wr" placeholder="ข้อความถึงผู้ส่ง"></textarea>
+      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="wc0">กลับ</button><button class="btn primary" id="ws">ส่งคำตอบ</button></div>`);
+    $('#wc0').onclick = closeSheet;
+    $('#ws').onclick = async () => { const x = $('#ws'); x.disabled = true;
+      try { await api('whisperReply', { id: b.dataset.wh, reply: $('#wr').value }); closeSheet(); toast('ส่งคำตอบแล้ว'); renderAdmin(); }
+      catch (e) { toast(e.message); x.disabled = false; } };
+  });
 }
 
 boot();
