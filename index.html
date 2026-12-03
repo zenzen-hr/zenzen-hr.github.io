@@ -133,6 +133,7 @@
   .m-pink .n{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
   .m-sm{border:0;font:inherit;font-size:13px;font-weight:600;background:var(--magenta);color:#fff;padding:9px 16px;border-radius:999px;align-self:flex-start;cursor:pointer}
   .m-white{background:#fff;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .m-lt{display:flex;flex-direction:column;gap:6px;border:0;background:none;padding:4px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
   .m-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.m-bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
   .m-green{background:var(--green-soft);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;color:var(--green);border:0;font:inherit;text-align:left;cursor:pointer}
   .m-green b{font-size:26px}
@@ -369,7 +370,8 @@ function renderHome() {
   const next = inLog ? 'ออก' : 'เข้า';
   const B = Object.fromEntries(ME.balances.map(b => [b.type, b]));
   const biz = B['ลากิจ'];
-  const bar = t => { const b = B[t]; if (!b) return '';
+  const bar = t => `<button class="m-lt" data-lt="${t}">${bar0(t)}</button>`;
+  const bar0 = t => { const b = B[t]; if (!b) return '';
     if (!b.total) return `<div class="m-row small"><span class="muted">${t}</span><span class="muted">ยังไม่ได้สิทธิ์</span></div>${b.note ? `<div class="small muted" style="font-size:11.5px">${esc(b.note)}</div>` : ''}`;
     const pct = Math.max(0, Math.min(100, b.leftDays / b.total * 100));
     return `<div class="m-row small"><span class="muted">${t}</span><span style="font-weight:600">${esc(b.leftText)} <span class="muted" style="font-weight:400">/${b.total}</span></span></div>
@@ -417,6 +419,7 @@ function renderHome() {
   $('#goCk').onclick = () => startCheckin(next);
   $('#goLeave').onclick = () => go('leave');
   $('#goComp').onclick = () => { LF.type = 'หยุดชดเชย'; go('leave'); };
+  document.querySelectorAll('[data-lt]').forEach(x => x.onclick = () => { LF.type = x.dataset.lt; go('leave'); });
 }
 
 // ---------- หน้าลงเวลา ----------
