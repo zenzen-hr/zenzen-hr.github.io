@@ -423,7 +423,7 @@ function renderHome() {
       </div>
       <div class="m-white">${bar('ลาป่วย')}${bar('พักร้อน')}</div>
       <button class="m-green" id="goComp"><span style="font-size:13px">หยุดชดเชย</span><b>${esc(comp ? comp.leftText : '0 วัน')}</b>
-        <span style="font-size:11.5px">${comp && comp.total ? esc(comp.note) : 'ได้เมื่อทำงานวันนักขัตฤกษ์'}</span></button>
+        <span style="font-size:11.5px">${comp && comp.total ? esc(comp.note) + ' · ไม่จ่ายเป็นเงิน' : 'ได้เมื่อทำงานวันนักขัตฤกษ์'}</span></button>
     </div>`;
   liveClock('#clock');
   $('#goCk').onclick = () => startCheckin(next);
@@ -920,10 +920,12 @@ function admOverview(A) {
         ${A.binds.length ? `<div class="a-warn" style="margin-top:10px">มีคำขอผูกบัญชี ${A.binds.length} รายการ</div>` : ''}
         <h3 style="margin-top:18px">กำลังจะมาถึง</h3>
         ${A.upcoming.map(u => `<div class="up"><div class="d"><b>${esc(u.day)}</b><small>${esc(u.mon)}</small></div><div><b>${esc(u.name)}</b><div class="small muted">${esc(u.note)}</div></div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีวันหยุดที่เลือกไว้</p>'}
+        ${(() => { const L = A.balances.map(p => ({ n: p.nick, d: (p.items.find(i => i.type === 'หยุดชดเชย') || {}).leftDays || 0 })).filter(x => x.d > 0);
+          return L.length ? `<div class="a-warn" style="margin-top:12px">หยุดชดเชยยังเหลือ: ${L.map(x => esc(x.n) + ' ' + x.d + ' วัน').join(' · ')}<div class="small">ไม่จ่ายเป็นเงิน · ระบบเตือนพนักงานทาง LINE ทุกต้นเดือน และวันที่ 15, 25 มี.ค.</div></div>` : ''; })()}
         ${A.whispers ? `<div class="m-green" style="margin-top:12px;cursor:pointer" id="toWh"><span style="font-size:13px">โหมดกระซิบ</span><b style="font-size:22px">${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length} เรื่องใหม่</b><span style="font-size:12px">แตะเพื่อเปิดอ่าน</span></div>` : ''}</div>
       <div class="a-card wide"><h3>สิทธิ์ลาคงเหลือของพนักงาน · ปี ${Number(A.date.slice(0, 4)) + 543}</h3>
         <div class="scroll" style="overflow-x:auto"><table class="lt"><tr><th>พนักงาน</th>${types.map(t => `<th>${t}</th>`).join('')}</tr>${bal}</table></div>
-        <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป</p></div>
+        <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป ไม่จ่ายเป็นเงิน</p></div>
     </div>`;
   $('#hW').onclick = () => { ADM.shiftTab = 'weekly'; goSec('shift'); }; $('#hR').onclick = () => goSec('requests');
   if ($('#allR')) $('#allR').onclick = e => { e.preventDefault(); goSec('requests'); };
