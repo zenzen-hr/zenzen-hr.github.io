@@ -148,6 +148,8 @@ async function boot() {
     await liff.init({ liffId: LIFF_ID });
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     if (GAS_URL.includes('PASTE_')) throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ index.html');
+    const qTab = new URLSearchParams(location.search).get('tab');
+    if (['home', 'leave', 'mine', 'admin'].includes(qTab)) TAB = qTab;
     await reload();
   } catch (e) {
     $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><h3>เปิดแอปไม่สำเร็จ</h3>
@@ -213,10 +215,11 @@ function renderPending() {
 function renderHome() {
   const inLog = ME.today.find(l => l.kind === 'เข้า');
   const outLog = [...ME.today].reverse().find(l => l.kind === 'ออก');
+  const wfh = !!ME.checkin.wfh;
   const bal = ME.balances.map(b => `<div><b>${esc(b.leftText)}</b><span class="small muted">${esc(b.type)}</span></div>`).join('');
   $('#app').innerHTML = `
     <div class="hero">
-      <small>${esc(ME.emp.position || '')} · ${esc(ME.emp.code)}</small>
+      <small>${esc(ME.emp.position || '')} · ${esc(ME.emp.code)}${wfh ? ' · 🏠 ทำงานจากบ้าน' : ''}</small>
       <h1>สวัสดีค่ะ ${esc(ME.emp.nick)}</h1>
       <div class="clock" id="clock">--:--</div>
       <div class="small" id="date" style="opacity:.85"></div>
@@ -233,10 +236,11 @@ function renderHome() {
           <b style="font-size:20px">${outLog ? esc(outLog.time) : '—'}</b></div>
       </div>
       <div class="grid2" style="margin-top:12px">
-        <button class="btn primary big" data-kind="เข้า">เข้างาน<span>GPS + เซลฟี่</span></button>
-        <button class="btn dark big" data-kind="ออก">ออกงาน<span>GPS + เซลฟี่</span></button>
+        <button class="btn primary big" data-kind="เข้า">เข้างาน<span>${wfh ? 'จากบ้าน · กดลงเวลา' : 'GPS + เซลฟี่'}</span></button>
+        <button class="btn dark big" data-kind="ออก">ออกงาน<span>${wfh ? 'จากบ้าน · กดลงเวลา' : 'GPS + เซลฟี่'}</span></button>
       </div>
-      ${ME.checkin.ready ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</p>'}
+      ${wfh ? `<p class="small muted" style="margin-bottom:0">🏠 วันนี้ทำงานจากบ้าน${ME.checkin.clinicDays ? ' · เข้าคลินิกวัน' + esc(ME.checkin.clinicDays) : ''}</p>`
+        : (ME.checkin.ready ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</p>')}
     </div>
     <div class="card"><h3>สิทธิ์ลาคงเหลือ</h3><div class="bal">${bal}</div>
       ${ME.balances.filter(b => b.note).map(b => `<p class="small muted" style="margin:10px 0 0">พักร้อน: ${esc(b.note)}</p>`).join('')}
@@ -271,6 +275,23 @@ $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeSheet()
 
 async function startCheckin(kind) {
   const c = ME.checkin;
+  if (c.wfh) {
+    openSheet(`<h3 style="margin-top:0">ลงเวลา${kind}งาน · ทำงานจากบ้าน</h3>
+      <p class="muted">เวลาที่บันทึกจะเป็นเวลาของระบบตอนกดยืนยัน</p>
+      <div class="grid2" style="margin-top:14px"><button class="btn no" id="cancel">ยกเลิก</button>
+      <button class="btn primary" id="send">ยืนยัน${kind}งาน</button></div>`);
+    $('#cancel').onclick = closeSheet;
+    $('#send').onclick = async () => {
+      const b = $('#send'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+      try {
+        const r = await api('checkin', { kind });
+        closeSheet();
+        toast(`บันทึกเวลา${kind} ${r.time} น. แล้ว (จากบ้าน)${r.late ? ' · ' + r.late : ''}${r.flags.length ? ' · ' + r.flags.join(', ') : ''}`, 5000);
+        await reload();
+      } catch (e) { toast(e.message, 5000); b.disabled = false; b.textContent = `ยืนยัน${kind}งาน`; }
+    };
+    return;
+  }
   if (!c.ready) return toast('ยังไม่ได้ตั้งพิกัดคลินิก');
   openSheet(`<h3 style="margin-top:0">ลงเวลา${kind}งาน</h3><div class="spin" style="margin:24px auto"></div>
     <p class="center muted">กำลังหาตำแหน่ง…</p>`);
@@ -418,7 +439,7 @@ async function renderAdmin() {
   const ppl = list => list.map(t => `
     <div class="pp">
       <div class="av ${t.out ? 'done' : (t.in ? '' : 'off')}">${initial(t.nick)}</div>
-      <div class="grow"><b>${esc(t.nick)}</b> <span class="small muted">${esc(t.code)}</span>
+      <div class="grow"><b>${esc(t.nick)}</b> <span class="small muted">${esc(t.code)}${t.wfh ? ' · 🏠 จากบ้าน' : ''}</span>
         <div class="small muted">${t.in ? 'เข้า ' + esc(t.in) + (t.out ? ' · ออก ' + esc(t.out) : '') : esc(t.leaveNote || '')}</div>
         ${t.flags ? `<div class="small" style="color:var(--amber)">🚩 ${esc(t.flags)}</div>` : ''}</div>
       <div style="text-align:right">${pill2(t.status)}
