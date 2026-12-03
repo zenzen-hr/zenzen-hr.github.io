@@ -17,7 +17,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Anuphan',sans-serif;font-size:15px}
-  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   button,input,select,textarea{font:inherit;color:inherit}
   .wrap{max-width:480px;margin:0 auto;padding:18px 16px}
   .hero{background:linear-gradient(150deg,var(--magenta) 0%,var(--magenta-dk) 100%);color:#fff;
@@ -99,16 +99,96 @@
   .up .d b{font-size:17px} .up .d small{font-size:11px}
   .badge{background:var(--magenta);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;margin-left:6px}
   .refresh{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px}
+  /* ===== แบบทันสมัย (หน้าพนักงาน) ===== */
+  body.nonav{padding-bottom:24px}
+  .m-top{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 0}
+  .m-who{display:flex;align-items:center;gap:12px}
+  .m-av{width:44px;height:44px;border-radius:22px;background:var(--magenta-soft);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:none}
+  .m-hi{font-size:13px;color:var(--muted)} .m-name{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .m-dark{margin-top:18px;background:#2B2126;border-radius:28px;padding:20px;color:#fff;display:flex;flex-direction:column;gap:14px}
+  .m-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .m-date{font-size:13px;color:#D9C7CD}
+  .m-st{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#4A3A41;color:#FFD9A8;white-space:nowrap}
+  .m-st.in{background:#2F4A3B;color:#9FD6B4} .m-st.out{background:#3A2D33;color:#D9C7CD}
+  .m-clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .m-clock b{font-size:60px;font-weight:700;line-height:1;letter-spacing:-.03em}
+  .m-clock span{font-size:14px;color:#D9C7CD}
+  .m-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .m-chip{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#3A2D33;padding:6px 10px;border-radius:999px}
+  .m-go{height:60px;border-radius:30px;background:var(--magenta);display:flex;align-items:center;padding:6px;border:0;color:#fff;width:100%;cursor:pointer}
+  .m-go .k{width:48px;height:48px;border-radius:24px;background:#fff;color:var(--magenta);display:flex;align-items:center;justify-content:center;flex:none}
+  .m-go .t{flex:1;text-align:center;font-size:16px;font-weight:600;padding-right:48px}
+  .m-go.alt{background:#4A3A41}.m-go.alt .k{color:#2B2126}
+  .m-week{margin-top:18px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .m-week div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;background:#fff}
+  .m-week span{font-size:11.5px;color:var(--muted)} .m-week b{font-size:16px;font-weight:600}
+  .m-week i{width:5px;height:5px;border-radius:3px}
+  .m-week i.dot{background:var(--magenta)}
+  .m-week .off{background:var(--line)} .m-week .off b{font-size:14px;color:var(--muted)}
+  .m-week .now{background:var(--magenta);color:#fff} .m-week .now span{color:#fff} .m-week .now b{color:#fff} .m-week .now i.dot{background:#fff}
+  .m-legend{padding:6px 4px 0;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .m-legend i{width:6px;height:6px;border-radius:3px;background:var(--magenta)}
+  .m-bento{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .m-pink{grid-row:span 2;background:var(--magenta-soft);border-radius:22px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;color:var(--magenta-dk)}
+  .m-pink .n{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em}
+  .m-sm{border:0;font:inherit;font-size:13px;font-weight:600;background:var(--magenta);color:#fff;padding:9px 16px;border-radius:999px;align-self:flex-start;cursor:pointer}
+  .m-white{background:#fff;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .m-bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.m-bar i{display:block;height:100%;background:var(--ink);border-radius:3px}
+  .m-green{background:var(--green-soft);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;color:var(--green);border:0;font:inherit;text-align:left;cursor:pointer}
+  .m-green b{font-size:26px}
+  .m-head{display:flex;align-items:center;gap:8px;padding:2px 0 0}
+  .m-back{width:44px;height:44px;border-radius:22px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;flex:none}
+  .m-head h2{margin:0;font-size:18px;font-weight:700}
+  .m-page{min-height:calc(100dvh - 36px);display:flex;flex-direction:column}
+  .m-grow{flex-grow:1;min-height:20px}
+  .m-big{font-size:72px;font-weight:700;line-height:1;letter-spacing:-.04em}
+  .m-box{background:#fff;border-radius:24px;padding:8px;display:flex;flex-direction:column;gap:8px}
+  .m-map{height:168px;border-radius:18px;background:#EFEAE8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+  .m-ok{width:32px;height:32px;border-radius:16px;background:#E4F1E8;color:#2E6B3F;display:flex;align-items:center;justify-content:center;flex:none}
+  .m-ok.bad{background:#F6E1E6;color:var(--red)}
+  .m-tile{background:#fff;border:0;border-radius:24px;padding:14px;display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);width:100%;font:inherit;cursor:pointer}
+  .m-ico{width:64px;height:64px;border-radius:20px;background:var(--magenta-soft);color:var(--magenta);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+  .m-ico img{width:100%;height:100%;object-fit:cover}
+  .m-slide{position:relative;height:64px;border-radius:32px;background:var(--magenta);color:#fff;user-select:none;touch-action:none;overflow:hidden}
+  .m-slide .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:52px;font-size:16px;font-weight:600;pointer-events:none}
+  .m-slide .k{position:absolute;left:6px;top:6px;width:52px;height:52px;border-radius:26px;background:#fff;color:var(--magenta);display:flex;align-items:center;justify-content:center;border:0;cursor:grab;transition:transform .25s}
+  .m-slide.drag .k{transition:none}
+  .m-slide.off{background:#CDBFC3}.m-slide.off .k{color:#9A8B90;cursor:default}
+  .m-chipsx{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .m-type{flex:none;min-width:104px;border:0;border-radius:20px;background:#fff;padding:12px 14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+  .m-type small{display:block;font-size:13px;color:var(--muted)} .m-type b{font-size:18px}
+  .m-type.on{background:var(--magenta);color:#fff}.m-type.on small{color:#F8D7DF}
+  .m-form{margin-top:14px;background:#fff;border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:14px}
+  .m-f label{display:block;margin:0 0 6px;font-size:13px;color:var(--muted)}
+  .m-f input,.m-f select,.m-f textarea{height:48px;border-radius:14px;border:1.5px solid transparent;background:var(--bg);padding:0 14px;font-size:16px;font-weight:500}
+  .m-f textarea{height:auto;min-height:72px;padding:12px 14px}
+  .m-f input:focus,.m-f select:focus,.m-f textarea:focus{border-color:var(--magenta)}
+  .m-seg{display:flex;background:var(--bg);border-radius:16px;padding:4px;gap:4px}
+  .m-seg button{flex:1;height:40px;border:0;border-radius:12px;background:transparent;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+  .m-seg button.on{background:#fff;font-weight:600;color:var(--magenta);box-shadow:0 1px 3px rgba(36,27,31,.1)}
+  .m-t2{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:end;column-gap:10px}
+  .m-t2 select{text-align:center;font-size:18px;font-weight:600}
+  .m-info{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--magenta-soft);border-radius:14px;padding:10px 14px;color:var(--magenta-dk);font-size:13px}
+  .m-dkbtn{width:100%;height:60px;border-radius:30px;border:0;background:var(--ink);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  .m-dkbtn:disabled{opacity:.5}
+  .m-req{background:#fff;border-radius:22px;padding:14px 16px;margin-top:10px;display:flex;flex-direction:column;gap:4px}
+  .nav{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:448px;margin:0 auto;height:68px;border-radius:34px;background:#fff;
+       display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 6px 20px rgba(36,27,31,.10);z-index:7}
+  .nav button{min-width:56px;height:52px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font:inherit;font-size:10.5px;cursor:pointer}
+  .nav button.on{color:var(--magenta);font-weight:600}
+  .nav button.plus{min-width:52px;width:52px;border-radius:26px;background:var(--magenta);color:#fff}
+  .nav button.plus.on{box-shadow:0 0 0 4px var(--magenta-soft)}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"><div class="spin"></div><p class="center muted">กำลังเปิดแอป…</p></div>
 
-<nav class="tabs hidden" id="tabs">
-  <button data-tab="home" class="on"><i>⏱️</i>ลงเวลา</button>
-  <button data-tab="leave"><i>🌿</i>ขอลา</button>
-  <button data-tab="mine"><i>📋</i>คำขอของฉัน</button>
-  <button data-tab="admin" class="hidden" id="tabAdmin"><i>📊</i>แดชบอร์ด</button>
+<nav class="nav hidden" id="tabs" aria-label="เมนูล่าง">
+  <button data-tab="home" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>หน้าแรก</button>
+  <button data-tab="mine" style="position:relative"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"/></svg>คำขอ<i id="badge" class="hidden" style="position:absolute;top:4px;right:10px;min-width:16px;height:16px;border-radius:8px;background:var(--magenta);color:#fff;font-size:10px;font-style:normal;line-height:16px;padding:0 4px"></i></button>
+  <button data-tab="new" class="plus" aria-label="สร้างคำขอใหม่"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-tab="whisper" style="color:#4F7D63"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>กระซิบ</button>
+  <button data-tab="admin" class="hidden" id="tabAdmin"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>อนุมัติ</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -149,7 +229,7 @@ async function boot() {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     if (GAS_URL.includes('PASTE_')) throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ index.html');
     const qTab = new URLSearchParams(location.search).get('tab');
-    if (['home', 'leave', 'mine', 'admin'].includes(qTab)) TAB = qTab;
+    if (['home', 'leave', 'mine', 'admin', 'fix', 'swap', 'ot', 'whisper'].includes(qTab)) TAB = qTab;
     await reload();
   } catch (e) {
     $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><h3>เปิดแอปไม่สำเร็จ</h3>
@@ -165,32 +245,59 @@ async function reload() {
 function render() {
   clearInterval(clockTimer);
   const tabs = $('#tabs');
-  if (!ME.linked) { tabs.classList.add('hidden'); return renderBind(); }
-  if (ME.bindStatus !== 'ใช้งาน') { tabs.classList.add('hidden'); return renderPending(); }
-  if (ME.adminOnly) { tabs.classList.add('hidden'); TAB = 'admin'; document.body.style.paddingBottom = '24px'; return renderAdmin(); }
-  tabs.classList.remove('hidden');
+  const nav = on => { tabs.classList.toggle('hidden', !on); document.body.classList.toggle('nonav', !on); };
+  if (!ME.linked) { nav(false); return renderBind(); }
+  if (ME.bindStatus !== 'ใช้งาน') { nav(false); return renderPending(); }
+  if (ME.adminOnly) { nav(false); TAB = 'admin'; return renderAdmin(); }
+  if (TAB === 'checkin') { nav(false); return renderCheckin(); }
+  nav(true);
   $('#tabAdmin').classList.toggle('hidden', !ME.isApprover);
-  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
-  ({ home: renderHome, leave: renderLeave, mine: renderMine, admin: renderAdmin }[TAB] || renderHome)();
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB || (b.dataset.tab === 'new' && ['leave', 'fix', 'swap', 'ot'].includes(TAB))));
+  const pend = (ME.requests || []).filter(r => r.status === 'รออนุมัติ').length;
+  $('#badge').textContent = pend; $('#badge').classList.toggle('hidden', !pend);
+  ({ home: renderHome, leave: renderLeave, mine: renderMine, admin: renderAdmin, fix: renderFix, swap: renderSwap, ot: renderOt, whisper: renderWhisper }[TAB] || renderHome)();
 }
 
 $('#tabs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  TAB = b.dataset.tab; render(); window.scrollTo(0, 0);
+  if (b.dataset.tab === 'new') return openNewMenu();
+  if (b.dataset.tab === 'whisper') WH.view = 'new';
+  go(b.dataset.tab);
 });
+function go(tab) { TAB = tab; render(); window.scrollTo(0, 0); }
+
+// ---------- ไอคอน ----------
+const ic = (d, w = 20, sw = 2) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12l5 5 9-10"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>', pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/>',
+  home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  steth: '<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>', chev: '<path d="M9 5l7 7-7 7"/>'
+};
+const callName = n => /^(พี่|น้อง|คุณ)/.test(n || '') ? n : 'คุณ' + (n || '');
+const greet = () => { const h = new Date().getHours(); return h < 12 ? 'อรุณสวัสดิ์' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'; };
+const shortDate = d => d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+const hhmm = d => d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false });
+function liveClock(sel) {
+  const tick = () => { const el = $(sel); if (el) el.textContent = hhmm(new Date()); };
+  tick(); clockTimer = setInterval(tick, 5000);
+}
 
 // ---------- ผูกบัญชี ----------
 function renderBind() {
   $('#app').innerHTML = `
-    <div class="hero"><small>ZENZEN HR</small><h1>สวัสดีค่ะ ${esc(ME.displayName)}</h1>
-      <div class="small" style="opacity:.85">ผูกบัญชี LINE กับรหัสพนักงานก่อนเริ่มใช้งาน</div></div>
-    <div class="card">
-      <h3>รหัสพนักงานของคุณ</h3>
-      <p class="muted small" style="margin-top:0">ถามรหัสจากผู้ดูแลระบบได้ (เช่น E001)</p>
-      <input id="code" placeholder="E001" autocapitalize="characters" maxlength="4" style="font-size:20px;letter-spacing:2px;text-align:center">
-      <div style="height:12px"></div>
-      <button class="btn primary" id="bindBtn">ส่งคำขอผูกบัญชี</button>
-    </div>`;
+    <div class="m-top"><div class="m-who"><div class="m-av">Z</div>
+      <div><div class="m-hi">ZENZEN HR</div><div class="m-name">${esc(ME.displayName)}</div></div></div></div>
+    <div class="m-dark"><div class="m-date">เริ่มใช้งานครั้งแรก</div>
+      <div style="font-size:26px;font-weight:700;line-height:1.2">ผูกบัญชี LINE<br>กับรหัสพนักงาน</div>
+      <div class="m-date">ทำครั้งเดียว หลังผู้ดูแลระบบอนุมัติก็ลงเวลาได้เลย</div></div>
+    <div class="m-form m-f">
+      <div><label for="code">รหัสพนักงานของคุณ</label>
+        <input id="code" placeholder="E001" autocapitalize="characters" maxlength="4" style="font-size:24px;letter-spacing:4px;text-align:center;height:60px"></div>
+      <div class="small muted">ไม่ทราบรหัส ถามผู้ดูแลระบบได้ค่ะ</div>
+    </div>
+    <div style="height:16px"></div>
+    <button class="m-dkbtn" id="bindBtn">ส่งคำขอผูกบัญชี</button>`;
   $('#bindBtn').onclick = async () => {
     const btn = $('#bindBtn'); btn.disabled = true;
     try { await api('bind', { code: $('#code').value }); await reload(); }
@@ -201,59 +308,77 @@ function renderBind() {
 function renderPending() {
   const closed = ME.bindStatus === 'ปิด';
   $('#app').innerHTML = `
-    <div class="hero"><small>ZENZEN HR</small><h1>${esc(ME.emp?.nick || ME.displayName)}</h1>
-      <div class="small" style="opacity:.85">รหัส ${esc(ME.emp?.code || '')}</div></div>
-    <div class="card center">
-      <div style="font-size:42px">${closed ? '🔒' : '⏳'}</div>
-      <h3>${closed ? 'บัญชีถูกปิดการใช้งาน' : 'รอผู้ดูแลระบบอนุมัติ'}</h3>
-      <p class="muted">${closed ? 'ติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง' : 'เมื่ออนุมัติแล้วจะมีข้อความแจ้งใน LINE ค่ะ'}</p>
-      <button class="btn ghost" onclick="reload()">ตรวจสอบอีกครั้ง</button>
+    <div class="m-top"><div class="m-who"><div class="m-av">${initial(ME.emp?.nick || ME.displayName)}</div>
+      <div><div class="m-hi">รหัส ${esc(ME.emp?.code || '')}</div><div class="m-name">${esc(ME.emp?.nick || ME.displayName)}</div></div></div></div>
+    <div class="m-dark">
+      <div class="m-row"><div class="m-date">สถานะบัญชี</div><span class="m-st ${closed ? 'out' : ''}">${closed ? 'ปิดใช้งาน' : 'รออนุมัติ'}</span></div>
+      <div style="font-size:26px;font-weight:700;line-height:1.2">${closed ? 'บัญชีถูกปิดการใช้งาน' : 'ส่งคำขอแล้ว<br>รอผู้ดูแลระบบอนุมัติ'}</div>
+      <div class="m-date">${closed ? 'ติดต่อผู้ดูแลระบบเพื่อเปิดใช้งานอีกครั้ง' : 'อนุมัติแล้วจะมีข้อความแจ้งในแชต LINE ค่ะ'}</div>
+      <button class="m-go alt" onclick="reload()"><span class="k">${ic('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/>', 20, 2.2)}</span><span class="t">ตรวจสอบอีกครั้ง</span></button>
     </div>`;
 }
 
-// ---------- หน้าลงเวลา ----------
+// ---------- หน้าแรก ----------
 function renderHome() {
   const inLog = ME.today.find(l => l.kind === 'เข้า');
   const outLog = [...ME.today].reverse().find(l => l.kind === 'ออก');
-  const wfh = !!ME.checkin.wfh;
-  const bal = ME.balances.map(b => `<div><b>${esc(b.leftText)}</b><span class="small muted">${esc(b.type)}</span></div>`).join('');
+  const c = ME.checkin, wfh = !!c.wfh, week = ME.week || [];
+  const todayW = week.find(w => w.today) || {};
+  const st = outLog ? ['out', 'ออกงานแล้ว'] : inLog ? ['in', 'เข้างาน ' + inLog.time] : ['', 'ยังไม่ลงเวลา'];
+  const next = inLog ? 'ออก' : 'เข้า';
+  const B = Object.fromEntries(ME.balances.map(b => [b.type, b]));
+  const biz = B['ลากิจ'];
+  const bar = t => { const b = B[t]; if (!b) return '';
+    if (!b.total) return `<div class="m-row small"><span class="muted">${t}</span><span class="muted">ยังไม่ได้สิทธิ์</span></div>${b.note ? `<div class="small muted" style="font-size:11.5px">${esc(b.note)}</div>` : ''}`;
+    const pct = Math.max(0, Math.min(100, b.leftDays / b.total * 100));
+    return `<div class="m-row small"><span class="muted">${t}</span><span style="font-weight:600">${esc(b.leftText)} <span class="muted" style="font-weight:400">/${b.total}</span></span></div>
+      <div class="m-bar"><i style="width:${pct}%"></i></div>`; };
+  const comp = B['หยุดชดเชย'];
+  const dotKey = wfh || week.some(w => w.clinic) ? 'clinic' : 'doctor';
+
   $('#app').innerHTML = `
-    <div class="hero">
-      <small>${esc(ME.emp.position || '')} · ${esc(ME.emp.code)}${wfh ? ' · 🏠 ทำงานจากบ้าน' : ''}</small>
-      <h1>สวัสดีค่ะ ${esc(ME.emp.nick)}</h1>
-      <div class="clock" id="clock">--:--</div>
-      <div class="small" id="date" style="opacity:.85"></div>
+    <div class="m-top"><div class="m-who"><div class="m-av">${initial(ME.emp.nick)}</div>
+      <div><div class="m-hi">${greet()}</div><div class="m-name">${esc(callName(ME.emp.nick))}</div></div></div>
+      <span class="small muted">${esc(ME.emp.code)}</span></div>
+
+    <div class="m-dark">
+      <div class="m-row"><div class="m-date">${esc(shortDate(new Date()))}</div><span class="m-st ${st[0]}">${esc(st[1])}</span></div>
+      <div class="m-clock"><b id="clock">--:--</b><span>กะ ${esc(ME.shift.start)}–${esc(ME.shift.end)}</span></div>
+      <div class="m-chips">
+        ${wfh ? `<span class="m-chip"><span style="color:#9FD6B4;display:flex">${ic(IC.home, 14, 2.2)}</span>ทำงานจากบ้าน · ไม่ต้องใช้ GPS</span>`
+              : `<span class="m-chip"><span style="color:#9FD6B4;display:flex">${ic(IC.pin, 14, 2.2)}</span>ที่คลินิก · GPS + เซลฟี่</span>`}
+        ${todayW.doctor ? `<span class="m-chip">${ic(IC.steth, 14, 2)}วันหมอเข้า</span>` : ''}
+        ${inLog ? `<span class="m-chip">เข้า ${esc(inLog.time)}${outLog ? ' · ออก ' + esc(outLog.time) : ''}</span>` : ''}
+      </div>
+      ${!wfh && !c.ready ? '<div class="small" style="color:#FFB3C3">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</div>' : ''}
+      <button class="m-go ${outLog ? 'alt' : ''}" id="goCk"><span class="k">${ic(IC.arrow, 22, 2.2)}</span>
+        <span class="t">${outLog ? 'ลงเวลาออกใหม่' : next === 'เข้า' ? 'เช็คอินเข้างาน' : 'เช็คเอาท์ออกงาน'}</span></button>
     </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between">
-        <h3 style="margin:0">วันนี้</h3>
-        <span class="small muted">กะ ${esc(ME.shift.start)}–${esc(ME.shift.end)}</span>
+
+    ${week.length ? `<div class="m-week">${week.map(w => {
+        const off = w.off || w.holiday;
+        const dot = dotKey === 'clinic' ? w.clinic : w.doctor;
+        return `<div class="${w.today ? 'now' : off ? 'off' : ''}" ${w.holiday ? `title="${esc(w.holiday)}"` : ''}><span>${esc(w.dow)}</span>
+          <b>${off && !w.today ? 'หยุด' : esc(w.d)}</b><i class="${dot ? 'dot' : ''}"></i></div>`; }).join('')}</div>
+      <div class="m-legend"><i></i>${dotKey === 'clinic' ? 'วันที่ต้องเข้าคลินิก' : 'วันหมอเข้า'}</div>` : ''}
+
+    <div class="m-bento">
+      <div class="m-pink">
+        <div style="font-size:13px;font-weight:600">ลากิจ</div>
+        <div><div class="n">${esc(biz ? biz.leftText : '-')}</div><div style="font-size:12px">คงเหลือ · ลาเป็นชั่วโมงได้</div></div>
+        <button class="m-sm" id="goLeave">ขอลา</button>
       </div>
-      <div class="grid2" style="margin-top:12px">
-        <div style="background:var(--bg);border-radius:14px;padding:12px"><div class="small muted">เข้างาน</div>
-          <b style="font-size:20px">${inLog ? esc(inLog.time) : '—'}</b></div>
-        <div style="background:var(--bg);border-radius:14px;padding:12px"><div class="small muted">ออกงาน</div>
-          <b style="font-size:20px">${outLog ? esc(outLog.time) : '—'}</b></div>
-      </div>
-      <div class="grid2" style="margin-top:12px">
-        <button class="btn primary big" data-kind="เข้า">เข้างาน<span>${wfh ? 'จากบ้าน · กดลงเวลา' : 'GPS + เซลฟี่'}</span></button>
-        <button class="btn dark big" data-kind="ออก">ออกงาน<span>${wfh ? 'จากบ้าน · กดลงเวลา' : 'GPS + เซลฟี่'}</span></button>
-      </div>
-      ${wfh ? `<p class="small muted" style="margin-bottom:0">🏠 วันนี้ทำงานจากบ้าน${ME.checkin.clinicDays ? ' · เข้าคลินิกวัน' + esc(ME.checkin.clinicDays) : ''}</p>`
-        : (ME.checkin.ready ? '' : '<p class="small" style="color:var(--red);margin-bottom:0">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</p>')}
-    </div>
-    <div class="card"><h3>สิทธิ์ลาคงเหลือ</h3><div class="bal">${bal}</div>
-      ${ME.balances.filter(b => b.note).map(b => `<p class="small muted" style="margin:10px 0 0">พักร้อน: ${esc(b.note)}</p>`).join('')}
+      <div class="m-white">${bar('ลาป่วย')}${bar('พักร้อน')}</div>
+      <button class="m-green" id="goComp"><span style="font-size:13px">หยุดชดเชย</span><b>${esc(comp ? comp.leftText : '0 วัน')}</b>
+        <span style="font-size:11.5px">${comp && comp.total ? esc(comp.note) : 'ได้เมื่อทำงานวันนักขัตฤกษ์'}</span></button>
     </div>`;
-  const tick = () => {
-    const d = new Date();
-    $('#clock').textContent = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-    $('#date').textContent = d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  };
-  tick(); clockTimer = setInterval(tick, 10000);
-  document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => startCheckin(b.dataset.kind));
+  liveClock('#clock');
+  $('#goCk').onclick = () => startCheckin(next);
+  $('#goLeave').onclick = () => go('leave');
+  $('#goComp').onclick = () => { LF.type = 'หยุดชดเชย'; go('leave'); };
 }
 
+// ---------- หน้าลงเวลา ----------
 function distance(a, b, c, d) {
   const R = 6371000, r = Math.PI / 180;
   const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
@@ -273,73 +398,119 @@ function openSheet(html) { $('#sheet').innerHTML = html; $('#ov').style.display 
 function closeSheet() { $('#ov').style.display = 'none'; }
 $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeSheet(); });
 
-async function startCheckin(kind) {
-  const c = ME.checkin;
-  if (c.wfh) {
-    openSheet(`<h3 style="margin-top:0">ลงเวลา${kind}งาน · ทำงานจากบ้าน</h3>
-      <p class="muted">เวลาที่บันทึกจะเป็นเวลาของระบบตอนกดยืนยัน</p>
-      <div class="grid2" style="margin-top:14px"><button class="btn no" id="cancel">ยกเลิก</button>
-      <button class="btn primary" id="send">ยืนยัน${kind}งาน</button></div>`);
-    $('#cancel').onclick = closeSheet;
-    $('#send').onclick = async () => {
-      const b = $('#send'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
-      try {
-        const r = await api('checkin', { kind });
-        closeSheet();
-        toast(`บันทึกเวลา${kind} ${r.time} น. แล้ว (จากบ้าน)${r.late ? ' · ' + r.late : ''}${r.flags.length ? ' · ' + r.flags.join(', ') : ''}`, 5000);
-        await reload();
-      } catch (e) { toast(e.message, 5000); b.disabled = false; b.textContent = `ยืนยัน${kind}งาน`; }
-    };
-    return;
+let CK = null;
+function startCheckin(kind) {
+  if (!ME.checkin.wfh && !ME.checkin.ready) return toast('ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ');
+  CK = { kind, pos: null, err: '', selfie: null, busy: false };
+  TAB = 'checkin'; render(); window.scrollTo(0, 0);
+  if (!ME.checkin.wfh) locate();
+}
+async function locate() {
+  CK.pos = null; CK.err = ''; renderCheckin();
+  try { const p = await getPosition(); if (CK) { CK.pos = p.coords; renderCheckin(); } }
+  catch (e) { if (CK) { CK.err = e.message; renderCheckin(); } }
+}
+
+function renderCheckin() {
+  if (!CK) return go('home');
+  clearInterval(clockTimer);
+  const c = ME.checkin, wfh = !!c.wfh, k = CK.kind;
+  let okAll = true, block = '';
+  let place = '';
+  if (wfh) {
+    place = `<div class="m-tile" style="cursor:default"><span class="m-ico" style="background:var(--green-soft);color:var(--green)">${ic(IC.home, 28, 1.8)}</span>
+      <span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:15px;font-weight:600">ทำงานจากบ้านวันนี้</span>
+      <span class="small muted">ไม่ต้องใช้ GPS และเซลฟี่${c.clinicDays ? ' · เข้าคลินิกวัน' + esc(c.clinicDays) : ''}</span></span></div>`;
+  } else {
+    let map, title, sub, good = false;
+    if (CK.err) {
+      okAll = false; block = 'หาตำแหน่งไม่สำเร็จ';
+      map = `<div style="color:var(--red)">${ic(IC.pin, 34, 1.8)}</div><div class="small" style="color:var(--red);padding:0 16px;text-align:center">${esc(CK.err)}</div>`;
+      title = 'หาตำแหน่งไม่สำเร็จ'; sub = 'ตรวจว่าเปิด GPS แล้วกดลองใหม่';
+    } else if (!CK.pos) {
+      okAll = false; block = 'กำลังหาตำแหน่ง…';
+      map = `<div class="spin" style="margin:0"></div><div class="small muted">กำลังหาตำแหน่ง…</div>`;
+      title = 'กำลังหาตำแหน่ง'; sub = 'ยืนนิ่ง ๆ สักครู่ค่ะ';
+    } else {
+      const { latitude: lat, longitude: lng, accuracy: acc } = CK.pos;
+      const dist = distance(c.lat, c.lng, lat, lng);
+      const okAcc = acc <= c.maxAcc, okDist = dist <= c.radius;
+      good = okAcc && okDist;
+      const r = Math.PI / 180;
+      const y = Math.sin((lng - c.lng) * r) * Math.cos(lat * r);
+      const x = Math.cos(c.lat * r) * Math.sin(lat * r) - Math.sin(c.lat * r) * Math.cos(lat * r) * Math.cos((lng - c.lng) * r);
+      const br = Math.atan2(y, x), rr = Math.min(dist / c.radius, 1.1) * 64;
+      const ux = 110 + Math.sin(br) * rr, uy = 75 - Math.cos(br) * rr;
+      map = `<svg width="220" height="150" viewBox="0 0 220 150" aria-hidden="true"><circle cx="110" cy="75" r="64" fill="#BB2649" fill-opacity="0.10" stroke="#BB2649" stroke-opacity="0.5" stroke-dasharray="4 5"/>
+        <circle cx="110" cy="75" r="8" fill="#BB2649"/><circle cx="${ux.toFixed(1)}" cy="${uy.toFixed(1)}" r="7" fill="#241B1F" stroke="#FFFFFF" stroke-width="3"/></svg>`;
+      title = !okDist ? 'อยู่นอกพื้นที่คลินิก' : !okAcc ? 'GPS ยังไม่แม่นพอ' : 'อยู่ในรัศมีคลินิก';
+      sub = `ห่าง ${Math.round(dist)} ม. · กำหนด ${c.radius} ม. · GPS คลาดเคลื่อน ±${Math.round(acc)} ม.`;
+      if (!good) { okAll = false; block = !okDist ? 'อยู่นอกพื้นที่' : 'GPS ยังไม่แม่นพอ'; }
+    }
+    place = `<div class="m-box"><div class="m-map">${map}</div>
+      <div class="m-row" style="padding:4px 10px 8px"><div style="display:flex;flex-direction:column">
+        <span style="font-size:14px;font-weight:600">${title}</span><span class="small muted" style="font-size:12px">${sub}</span></div>
+        ${CK.pos || CK.err ? (good ? `<span class="m-ok">${ic(IC.check, 16, 2.6)}</span>`
+          : `<button class="m-sm" id="relocate" style="background:var(--ink)">ลองใหม่</button>`) : ''}</div></div>`;
+    if (c.selfie) {
+      place += `<button class="m-tile" id="shot"><span class="m-ico">${CK.selfie ? `<img src="${CK.selfie}" alt="">` : ic(IC.cam, 28, 1.8)}</span>
+        <span style="display:flex;flex-direction:column;gap:2px;flex:1"><span style="font-size:15px;font-weight:600">${CK.selfie ? 'ถ่ายเซลฟี่แล้ว' : 'ถ่ายเซลฟี่ยืนยัน'}</span>
+        <span class="small muted" style="font-size:12px">${CK.selfie ? 'แตะเพื่อถ่ายใหม่' : 'ให้เห็นหน้าและฉากหลังคลินิก'}</span></span>
+        <span style="color:var(--muted);display:flex">${ic(CK.selfie ? IC.check : IC.chev, 18)}</span></button>`;
+      if (okAll && !CK.selfie) { okAll = false; block = 'ถ่ายเซลฟี่ก่อนนะคะ'; }
+    }
   }
-  if (!c.ready) return toast('ยังไม่ได้ตั้งพิกัดคลินิก');
-  openSheet(`<h3 style="margin-top:0">ลงเวลา${kind}งาน</h3><div class="spin" style="margin:24px auto"></div>
-    <p class="center muted">กำลังหาตำแหน่ง…</p>`);
-  let pos;
-  try { pos = await getPosition(); } catch (e) { closeSheet(); return toast(e.message, 5000); }
-  const { latitude: lat, longitude: lng, accuracy: acc } = pos.coords;
-  const dist = distance(lat, lng, c.lat, c.lng);
-  const okAcc = acc <= c.maxAcc, okDist = dist <= c.radius;
-  const pctD = Math.min(100, dist / c.radius * 100);
-  let selfie = null;
-
-  const draw = () => openSheet(`
-    <h3 style="margin-top:0">ลงเวลา${kind}งาน</h3>
-    <div class="small muted">ระยะจากคลินิก</div>
-    <div class="row" style="justify-content:space-between"><b style="font-size:22px">${Math.round(dist)} ม.</b>
-      <span class="pill ${okDist ? 'p-ok' : 'p-no'}">${okDist ? 'อยู่ในพื้นที่' : 'นอกพื้นที่'}</span></div>
-    <div class="meter"><i class="${okDist ? (pctD > 80 ? 'warn' : '') : 'bad'}" style="width:${pctD}%"></i></div>
-    <div class="small muted" style="margin-top:6px">รัศมี ${c.radius} ม. · ความแม่น GPS ±${Math.round(acc)} ม. ${okAcc ? '✓' : '(ต้องไม่เกิน ' + c.maxAcc + ')'}</div>
-    ${c.selfie ? `<div style="margin-top:14px">${selfie
-        ? `<img class="preview" src="${selfie}">`
-        : `<button class="btn ghost" id="shot">📸 ถ่ายเซลฟี่ (ให้เห็นหน้าและฉากในคลินิก)</button>`}</div>` : ''}
-    <div class="grid2" style="margin-top:14px">
-      <button class="btn no" id="cancel">ยกเลิก</button>
-      <button class="btn primary" id="send" ${(!okAcc || !okDist || (c.selfie && !selfie)) ? 'disabled' : ''}>ยืนยัน${kind}งาน</button>
+  $('#app').innerHTML = `<div class="m-page">
+    <div class="m-head"><button class="m-back" id="ckBack" aria-label="กลับหน้าแรก">${ic(IC.back)}</button><h2>ลงเวลา${k}งาน</h2></div>
+    <div style="padding:24px 4px 0;display:flex;flex-direction:column;gap:2px">
+      <div class="small muted">${esc(shortDate(new Date()))} · กะ ${esc(ME.shift.start)}–${esc(ME.shift.end)}</div>
+      <div class="m-big" id="ckClock">--:--</div>
+      <div class="small muted" style="font-size:12px">ระบบบันทึกเวลาตอนยืนยัน แก้ไขเองไม่ได้</div>
     </div>
-    ${!okAcc ? '<p class="small" style="color:var(--red)">GPS ยังไม่แม่นพอ ลองขยับใกล้หน้าต่างแล้วกดใหม่</p>' : ''}
-    ${selfie ? '<p class="small center"><a href="#" id="retake" style="color:var(--magenta)">ถ่ายใหม่</a></p>' : ''}`);
+    <div style="padding-top:20px;display:flex;flex-direction:column;gap:10px">${place}</div>
+    <div class="m-grow"></div>
+    <div style="padding-top:16px;display:flex;flex-direction:column;gap:12px">${slider(CK.busy ? 'กำลังบันทึก…' : okAll ? `เลื่อนเพื่อยืนยัน${k}งาน` : block, okAll && !CK.busy)}
+      <div class="small muted center">เช็คอินไม่ได้? <a href="#" id="toFix" style="color:var(--magenta);font-weight:600">ขอลงเวลาย้อนหลัง</a></div></div>
+  </div>`;
+  liveClock('#ckClock');
+  $('#ckBack').onclick = () => { CK = null; go('home'); };
+  $('#toFix').onclick = e => { e.preventDefault(); FX.kind = k; CK = null; go('fix'); };
+  if ($('#relocate')) $('#relocate').onclick = locate;
+  if ($('#shot')) $('#shot').onclick = () => { const cam = $('#cam'); cam.value = ''; cam.click(); };
+  bindSlider($('.m-slide'), sendCheckin);
+}
+$('#cam').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f || !CK) return;
+  try { CK.selfie = await compress(f); } catch (e) { toast(e.message); }
+  renderCheckin();
+};
+async function sendCheckin() {
+  const c = ME.checkin, k = CK.kind;
+  CK.busy = true; renderCheckin();
+  try {
+    const data = { kind: k };
+    if (!c.wfh) Object.assign(data, { lat: CK.pos.latitude, lng: CK.pos.longitude, acc: CK.pos.accuracy, selfie: CK.selfie });
+    const r = await api('checkin', data);
+    toast(`บันทึกเวลา${k} ${r.time} น. แล้ว${c.wfh ? ' (จากบ้าน)' : ''}${r.late ? ' · ' + r.late : ''}${r.flags.length ? ' · ' + r.flags.join(', ') : ''}`, 5000);
+    CK = null; TAB = 'home'; await reload();
+  } catch (e) { toast(e.message, 5000); if (CK) { CK.busy = false; renderCheckin(); } }
+}
 
-  const bind = () => {
-    $('#cancel').onclick = closeSheet;
-    const shot = () => { const cam = $('#cam'); cam.value = ''; cam.click(); };
-    if ($('#shot')) $('#shot').onclick = shot;
-    if ($('#retake')) $('#retake').onclick = e => { e.preventDefault(); shot(); };
-    $('#send').onclick = async () => {
-      const b = $('#send'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
-      try {
-        const r = await api('checkin', { kind, lat, lng, acc, selfie });
-        closeSheet();
-        toast(`บันทึกเวลา${kind} ${r.time} น. แล้ว${r.late ? ' · ' + r.late : ''}${r.flags.length ? ' · ' + r.flags.join(', ') : ''}`, 5000);
-        await reload();
-      } catch (e) { toast(e.message, 5000); b.disabled = false; b.textContent = `ยืนยัน${kind}งาน`; }
-    };
-  };
-  $('#cam').onchange = async ev => {
-    const f = ev.target.files[0]; if (!f) return;
-    selfie = await compress(f); draw(); bind();
-  };
-  draw(); bind();
+function slider(label, enabled) {
+  return `<div class="m-slide ${enabled ? '' : 'off'}"><span class="t">${esc(label)}</span>
+    <button class="k" aria-label="${esc(label)}" ${enabled ? '' : 'disabled'}>${ic(IC.arrow, 22, 2.2)}</button></div>`;
+}
+function bindSlider(el, done) {
+  if (!el || el.classList.contains('off')) return;
+  const k = $('.k', el); let x0 = null, dx = 0;
+  const max = () => el.clientWidth - k.offsetWidth - 12;
+  const set = v => { k.style.transform = `translateX(${v}px)`; $('.t', el).style.opacity = String(1 - v / max() * 0.9); };
+  k.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; el.classList.add('drag'); k.setPointerCapture(e.pointerId); });
+  k.addEventListener('pointermove', e => { if (x0 === null) return; dx = Math.max(0, Math.min(max(), e.clientX - x0)); set(dx); });
+  const end = () => { if (x0 === null) return; x0 = null; el.classList.remove('drag');
+    if (dx >= max() * 0.85) { set(max()); done(); } else set(0); };
+  k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
+  k.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
 }
 
 function compress(file, max = 720, q = 0.72) {
@@ -358,48 +529,223 @@ function compress(file, max = 720, q = 0.72) {
 }
 
 // ---------- ขอลา ----------
-let LF = { type: 'ลาป่วย', unit: 'วัน' };
+let LF = { type: 'ลากิจ', mode: 'one', half: 'เช้า' };
 function renderLeave() {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'ลาไม่รับค่าจ้าง'];
+  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'หยุดชดเชย', 'ลาไม่รับค่าจ้าง', 'ลาคลอด', 'ลาทำหมัน'];
   const bal = Object.fromEntries(ME.balances.map(b => [b.type, b]));
-  const hourly = LF.type === 'ลากิจ' && LF.unit === 'ชม.';
+  if (LF.type !== 'ลากิจ' && LF.mode === 'hour') LF.mode = 'one';
+  const hourly = LF.mode === 'hour';
   const times = []; for (let m = 9 * 60; m <= 21 * 60; m += ME.leaveHourStep) times.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
-  const opt = (v, sel) => times.map(t => `<option ${t === sel ? 'selected' : ''}>${t}</option>`).join('');
+  const opt = sel => times.map(t => `<option ${t === sel ? 'selected' : ''}>${t}</option>`).join('');
+  const b = bal[LF.type];
+  const chipVal = t => { const x = bal[t]; if (!x) return '<b style="font-size:14px">ไม่หักสิทธิ์</b>'; if (!x.total) return '<b style="font-size:14px">ยังไม่ได้สิทธิ์</b>'; return `<b>${esc(x.leftText)}</b>`; };
+  const seg = [['one', 'วันเดียว'], ['half', 'ครึ่งวัน'], ['multi', 'หลายวัน']].concat(LF.type === 'ลากิจ' ? [['hour', 'ระบุเวลา']] : []);
   $('#app').innerHTML = `
-    <h2 style="margin:6px 2px 14px">ขอลา</h2>
-    <div class="card">
-      <label style="margin-top:0">ประเภท</label>
-      <select id="type">${types.map(t => `<option ${t === LF.type ? 'selected' : ''}>${t}</option>`).join('')}</select>
-      ${bal[LF.type] ? `<p class="small muted" style="margin:8px 0 0">คงเหลือ ${esc(bal[LF.type].leftText)}${bal[LF.type].pending ? ' (รออนุมัติ ' + bal[LF.type].pending + ' วัน)' : ''}${bal[LF.type].note ? ' · ' + esc(bal[LF.type].note) : ''}</p>` : ''}
-      ${LF.type === 'ลากิจ' ? `<label>ลาเป็น</label><div class="seg" id="unit">
-          <button data-u="วัน" class="${LF.unit === 'วัน' ? 'on' : ''}">วัน</button>
-          <button data-u="ชม." class="${LF.unit === 'ชม.' ? 'on' : ''}">ชั่วโมง</button></div>` : ''}
-      ${hourly ? `
-        <label>วันที่</label><input type="date" id="d1" value="${today}">
-        <div class="grid2"><div><label>ตั้งแต่</label><select id="t1">${opt(0, '11:00')}</select></div>
-          <div><label>ถึง</label><select id="t2">${opt(0, '13:00')}</select></div></div>`
-      : `<div class="grid2"><div><label>ตั้งแต่วันที่</label><input type="date" id="d1" value="${today}"></div>
-          <div><label>ถึงวันที่</label><input type="date" id="d2" value="${today}"></div></div>`}
-      <label>เหตุผล${LF.type === 'ลาป่วย' ? ' (ไม่บังคับ)' : ''}</label>
-      <textarea id="reason" placeholder="เช่น ไปทำธุระที่ธนาคาร"></textarea>
-      ${LF.type === 'ลาป่วย' ? '<p class="small muted">ลาป่วย 3 วันขึ้นไป ต้องส่งใบรับรองแพทย์ให้ผู้ดูแล</p>' : ''}
-      <div style="height:12px"></div>
-      <button class="btn primary" id="sendLeave">ส่งคำขอ</button>
-    </div>`;
-  $('#type').onchange = e => { LF.type = e.target.value; if (LF.type !== 'ลากิจ') LF.unit = 'วัน'; renderLeave(); };
-  if ($('#unit')) $('#unit').onclick = e => { const b = e.target.closest('button'); if (b) { LF.unit = b.dataset.u; renderLeave(); } };
+    <div class="m-head"><button class="m-back" id="lvBack" aria-label="กลับหน้าแรก">${ic(IC.back)}</button><h2>ขอลา</h2></div>
+    <div class="m-chipsx" style="margin-top:18px" id="types">${types.map(t => `<button class="m-type ${t === LF.type ? 'on' : ''}" data-t="${t}"><small>${t}</small>${chipVal(t)}</button>`).join('')}</div>
+    ${b && b.note ? `<div class="small muted" style="padding:6px 4px 0">${esc(LF.type)}: ${esc(b.note)}</div>` : ''}
+    <div class="m-form m-f">
+      <div class="m-seg" id="mode">${seg.map(([v, l]) => `<button data-m="${v}" class="${LF.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${LF.mode === 'multi'
+        ? `<div class="m-t2"><div><label for="d1">ตั้งแต่วันที่</label><input type="date" id="d1" value="${today}"></div><span></span>
+            <div><label for="d2">ถึงวันที่</label><input type="date" id="d2" value="${today}"></div></div>`
+        : `<div><label for="d1">วันที่</label><input type="date" id="d1" value="${today}"></div>`}
+      ${LF.mode === 'half' ? `<div class="m-seg" id="half">${['เช้า', 'บ่าย'].map(h => `<button data-h="${h}" class="${LF.half === h ? 'on' : ''}">ครึ่ง${h}</button>`).join('')}</div>` : ''}
+      ${hourly ? `<div class="m-t2"><div><label for="t1">ตั้งแต่</label><select id="t1">${opt('11:00')}</select></div>
+          <span style="margin-bottom:15px;color:var(--muted);display:flex">${ic(IC.arrow, 18)}</span>
+          <div><label for="t2">ถึง</label><select id="t2">${opt('13:00')}</select></div></div>` : ''}
+      <div class="m-info" id="calc"></div>
+      <div><label for="reason">เหตุผล${LF.type === 'ลาป่วย' ? ' (ไม่บังคับ)' : ''}</label>
+        <textarea id="reason" placeholder="${LF.type === 'ลาป่วย' ? 'เช่น มีไข้ ปวดหัว' : 'เช่น ไปทำธุระที่ธนาคาร'}"></textarea></div>
+    </div>
+    ${LF.type === 'ลาป่วย' ? '<div class="small muted" style="padding:10px 4px 0">ลาป่วย 3 วันขึ้นไป ต้องส่งใบรับรองแพทย์ให้ผู้ดูแล</div>' : ''}
+    <div style="height:18px"></div>
+    <button class="m-dkbtn" id="sendLeave">ส่งคำขอให้ผู้บริหาร</button>
+    <div class="small muted center" style="margin-top:10px">ผู้บริหารได้รับแจ้งเตือนทาง LINE</div>`;
+  const calc = () => {
+    const el = $('#calc'); const left = b && b.total ? 'เหลือ ' + b.leftText : b ? 'ยังไม่ได้สิทธิ์' : '';
+    let txt;
+    if (hourly) { const [a, c2] = [$('#t1').value, $('#t2').value].map(t => +t.slice(0, 2) * 60 + +t.slice(3));
+      const h = (c2 - a) / 60; txt = h > 0 ? `ลา ${h} ชม.` : 'เวลาสิ้นสุดต้องหลังเวลาเริ่ม'; }
+    else if (LF.mode === 'multi') { const d = (new Date($('#d2').value) - new Date($('#d1').value)) / 864e5 + 1;
+      txt = d > 0 ? `ช่วงที่เลือก ${d} วัน` : 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม'; }
+    else if (LF.mode === 'half') { const h = (ME.workHours || 8) / 2 * 60, sm = +ME.shift.start.slice(0, 2) * 60 + +ME.shift.start.slice(3), en = +ME.shift.end.slice(0, 2) * 60 + +ME.shift.end.slice(3);
+      const f = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+      txt = LF.half === 'เช้า' ? `ครึ่งเช้า ${f(sm)}–${f(sm + h)}` : `ครึ่งบ่าย ${f(en - h)}–${f(en)}`; }
+    else txt = 'ลา 1 วัน';
+    if (LF.type === 'หยุดชดเชย') {
+      const ds = []; const a = new Date($('#d1').value + 'T00:00:00'), z = new Date((($('#d2') || $('#d1')).value) + 'T00:00:00');
+      for (let d = new Date(a); d <= z && ds.length < 60; d.setDate(d.getDate() + 1)) ds.push(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
+      const bad = ds.some(isDoctorDate); $('#sendLeave').disabled = bad;
+      if (bad) { el.innerHTML = '<span>หยุดชดเชยใช้ในวันหมอเข้าไม่ได้ เลือกวัน จ./พ./พฤ./ศ.</span>'; return; }
+    }
+    el.innerHTML = `<span>${esc(txt)}</span><span style="font-weight:600">${esc(left)}</span>`;
+  };
+  calc(); $('#app').querySelectorAll('#d1,#d2,#t1,#t2').forEach(x => x.onchange = calc);
+  $('#lvBack').onclick = () => go('home');
+  $('#types').onclick = e => { const x = e.target.closest('button'); if (x) { LF.type = x.dataset.t; renderLeave(); } };
+  if ($('#half')) $('#half').onclick = e => { const x = e.target.closest('button'); if (x) { LF.half = x.dataset.h; renderLeave(); } };
+  $('#mode').onclick = e => { const x = e.target.closest('button'); if (x) { LF.mode = x.dataset.m; renderLeave(); } };
   $('#sendLeave').onclick = async () => {
-    const b = $('#sendLeave'); b.disabled = true;
+    const btn = $('#sendLeave'); btn.disabled = true;
     const data = { type: LF.type, unit: hourly ? 'ชม.' : 'วัน', startDate: $('#d1').value,
-      endDate: hourly ? $('#d1').value : $('#d2').value, reason: $('#reason').value };
+      endDate: LF.mode === 'multi' ? $('#d2').value : $('#d1').value, reason: $('#reason').value };
     if (hourly) { data.startTime = $('#t1').value; data.endTime = $('#t2').value; }
+    if (LF.mode === 'half') data.half = LF.half;
     try {
       const r = await api('leave', data);
       toast(`ส่งคำขอ ${r.id} แล้ว${r.notes.length ? ' · ' + r.notes.join(' · ') : ''}`, 5000);
-      ME = await api('me'); TAB = 'mine'; render();
+      ME = await api('me'); go('mine');
+    } catch (e) { toast(e.message, 5000); btn.disabled = false; }
+  };
+}
+
+// ---------- เมนูสร้างคำขอ ----------
+function openNewMenu() {
+  const it = (tab, icon, t, d) => `<button class="m-tile" data-go="${tab}" style="background:var(--bg)"><span class="m-ico" style="width:48px;height:48px;border-radius:16px">${ic(icon, 22, 1.9)}</span>
+    <span style="display:flex;flex-direction:column;flex:1"><b style="font-size:15px">${t}</b><span class="small muted">${d}</span></span></button>`;
+  openSheet(`<h3 style="margin:0 0 12px">สร้างคำขอใหม่</h3><div style="display:flex;flex-direction:column;gap:8px">
+    ${it('leave', '<path d="M5 21c8 0 14-6 14-16-6 0-14 2-14 10v6z"/><path d="M5 21l7-7"/>', 'ขอลา', 'ลาป่วย ลากิจ พักร้อน หยุดชดเชย ครึ่งวันได้')}
+    ${it('fix', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', 'ขอลงเวลาย้อนหลัง', 'ลืมกด / GPS ไม่ขึ้น · เดือนละไม่เกิน ' + ME.rules.fixMax + ' ครั้ง')}
+    ${it('swap', '<path d="M7 7h11l-3-3M17 17H6l3 3"/>', 'สลับวันหยุด', 'ย้ายวันหยุดประจำไปวันอื่น (ไม่ใช่วันหมอเข้า)')}
+    ${it('ot', '<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="4"/>', 'ขอ OT', 'ทำงานล่วงเวลา · ยื่นภายใน ' + ME.rules.otBack + ' ชม.')}
+  </div>`);
+  $('#sheet').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeSheet(); go(b.dataset.go); });
+}
+const todayStr = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const timeOpts = (from, to, step, sel) => { let o = ''; for (let m = from; m <= to; m += step) { const t = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); o += `<option ${t === sel ? 'selected' : ''}>${t}</option>`; } return o; };
+const pageHead = t => `<div class="m-head"><button class="m-back" data-back aria-label="กลับ">${ic(IC.back)}</button><h2>${t}</h2></div>`;
+function bindBack() { $('#app').querySelectorAll('[data-back]').forEach(b => b.onclick = () => go('home')); }
+async function submitReq(btn, action, data) {
+  btn.disabled = true;
+  try {
+    const r = await api(action, data);
+    toast(`ส่งคำขอ ${r.id} แล้ว${r.notes.length ? ' · ' + r.notes.join(' · ') : ''}`, 5000);
+    ME = await api('me'); go('mine');
+  } catch (e) { toast(e.message, 5000); btn.disabled = false; }
+}
+const isDoctorDate = v => { const d = new Date(v + 'T00:00:00'); return (ME.rules.doctorDays || '').includes(['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][d.getDay()].slice(0, 3)); };
+
+// ---------- ขอลงเวลาย้อนหลัง ----------
+let FX = { kind: 'เข้า' };
+function renderFix() {
+  const used = ME.requests.filter(r => r.type === 'ขอลงเวลา' && !['ยกเลิก', 'ไม่อนุมัติ'].includes(r.status)).length;
+  $('#app').innerHTML = `${pageHead('ขอลงเวลาย้อนหลัง')}
+    <div class="m-form m-f">
+      <div class="m-seg" id="fk">${['เข้า', 'ออก'].map(k => `<button data-k="${k}" class="${FX.kind === k ? 'on' : ''}">ลืมลงเวลา${k}</button>`).join('')}</div>
+      <div><label for="fd">วันที่</label><input type="date" id="fd" value="${todayStr()}" max="${todayStr()}"></div>
+      <div><label for="ft">เวลาที่${FX.kind}งานจริง</label><select id="ft">${timeOpts(8 * 60, 23 * 60 + 45, 5, FX.kind === 'เข้า' ? ME.shift.start : ME.shift.end)}</select></div>
+      <div><label for="fr">เหตุผล</label><textarea id="fr" placeholder="เช่น ลืมกด / GPS ไม่ขึ้น / แบตหมด"></textarea></div>
+      <div class="m-info"><span>ผู้บริหารอนุมัติแล้ว เวลาจะถูกบันทึกให้</span><span style="font-weight:600">เดือนละ ${ME.rules.fixMax} ครั้ง</span></div>
+    </div>
+    <div style="height:18px"></div><button class="m-dkbtn" id="send">ส่งคำขอให้ผู้บริหาร</button>`;
+  bindBack();
+  $('#fk').onclick = e => { const b = e.target.closest('button'); if (b) { FX.kind = b.dataset.k; renderFix(); } };
+  $('#send').onclick = () => submitReq($('#send'), 'timefix', { date: $('#fd').value, kind: FX.kind, time: $('#ft').value, reason: $('#fr').value });
+}
+
+// ---------- สลับวันหยุด ----------
+function renderSwap() {
+  $('#app').innerHTML = `${pageHead('สลับวันหยุด')}
+    <div class="m-form m-f">
+      <div><label for="sf">วันหยุดเดิม (จะมาทำงานแทน)</label><input type="date" id="sf" value="${todayStr()}"></div>
+      <div><label for="st">วันที่ขอหยุดแทน</label><input type="date" id="st" value="${todayStr()}" min="${todayStr()}"></div>
+      <div class="m-info" id="sw"></div>
+      <div><label for="sr">เหตุผล (ไม่บังคับ)</label><textarea id="sr" placeholder="เช่น มีธุระวันพุธ"></textarea></div>
+    </div>
+    <div class="small muted" style="padding:10px 4px 0">วันหมอเข้า (${esc(ME.rules.doctorDays || 'อ./ส./อา.')}) เลือกเป็นวันหยุดไม่ได้${ME.rules.swapNotice ? ` · ควรยื่นล่วงหน้าอย่างน้อย ${ME.rules.swapNotice} วัน` : ''}</div>
+    <div style="height:18px"></div><button class="m-dkbtn" id="send">ส่งคำขอให้ผู้บริหาร</button>`;
+  bindBack();
+  const chk = () => { const doc = isDoctorDate($('#st').value);
+    $('#sw').innerHTML = doc ? '<span>วันที่เลือกเป็นวันหมอเข้า เลือกวันอื่นนะคะ</span>' : '<span>ระบบเช็กคนเข้างานให้ผู้บริหารก่อนอนุมัติ</span>';
+    $('#send').disabled = doc; };
+  $('#st').onchange = chk; chk();
+  $('#send').onclick = () => submitReq($('#send'), 'swap', { from: $('#sf').value, to: $('#st').value, reason: $('#sr').value });
+}
+
+// ---------- ขอ OT ----------
+function renderOt() {
+  const end = ME.shift.end || '20:00', em = +end.slice(0, 2) * 60 + +end.slice(3);
+  $('#app').innerHTML = `${pageHead('ขอ OT')}
+    <div class="m-form m-f">
+      <div><label for="od">วันที่</label><input type="date" id="od" value="${todayStr()}"></div>
+      <div class="m-t2"><div><label for="o1">ตั้งแต่</label><select id="o1">${timeOpts(6 * 60, 23 * 60 + 30, 30, end)}</select></div>
+        <span style="margin-bottom:15px;color:var(--muted);display:flex">${ic(IC.arrow, 18)}</span>
+        <div><label for="o2">ถึง</label><select id="o2">${timeOpts(6 * 60 + 30, 24 * 60 - 30, 30, String(Math.floor((em + 60) / 60)).padStart(2, '0') + ':' + String((em + 60) % 60).padStart(2, '0'))}</select></div></div>
+      <div class="m-info" id="oc"></div>
+      <div><label for="or">งานที่ทำ</label><textarea id="or" placeholder="เช่น ดูแลลูกค้าคิวสุดท้าย"></textarea></div>
+    </div>
+    <div class="small muted" style="padding:10px 4px 0">ปัดเวลาทีละ ${ME.rules.otRound} นาที · ยื่นย้อนหลังได้ภายใน ${ME.rules.otBack} ชม. หลังเลิก</div>
+    <div style="height:18px"></div><button class="m-dkbtn" id="send">ส่งคำขอให้ผู้บริหาร</button>`;
+  bindBack();
+  const calc = () => { const m = ['#o1', '#o2'].map(s => { const v = $(s).value; return +v.slice(0, 2) * 60 + +v.slice(3); });
+    const d = Math.floor((m[1] - m[0]) / ME.rules.otRound) * ME.rules.otRound;
+    $('#oc').innerHTML = d > 0 ? `<span>OT ${d / 60} ชม.</span>` : '<span>เวลาสิ้นสุดต้องหลังเวลาเริ่ม</span>'; };
+  $('#o1').onchange = $('#o2').onchange = calc; calc();
+  $('#send').onclick = () => submitReq($('#send'), 'ot', { date: $('#od').value, start: $('#o1').value, end: $('#o2').value, reason: $('#or').value });
+}
+
+// ---------- โหมดกระซิบ ----------
+let WH = { anon: true, cat: 'งาน', wish: 'อยากให้ช่วยดูแล', view: 'new' };
+const whStore = { get() { try { return JSON.parse(localStorage.getItem('zz_whisper') || '[]'); } catch (e) { return []; } },
+  add(c) { try { const a = this.get(); a.unshift(c); localStorage.setItem('zz_whisper', JSON.stringify(a.slice(0, 30))); } catch (e) {} } };
+function renderWhisper() {
+  if (WH.view === 'list') return renderWhisperList();
+  const cats = ['งาน', 'เพื่อนร่วมงาน', 'หัวหน้า', 'เรื่องส่วนตัว', 'ข้อเสนอแนะ', 'ถูกล่วงละเมิด'];
+  const chip = (v, on, attr) => `<button data-${attr}="${v}" class="m-sm" style="background:${on ? 'var(--magenta)' : '#fff'};color:${on ? '#fff' : 'var(--ink)'};border:1.5px solid ${on ? 'var(--magenta)' : 'var(--line)'}">${v}</button>`;
+  $('#app').innerHTML = `<div class="m-head" style="justify-content:space-between"><div class="m-head"><button class="m-back" data-back aria-label="กลับ">${ic(IC.back)}</button><h2>โหมดกระซิบ</h2></div>
+      <button class="m-sm" id="wl" style="background:#fff;color:var(--magenta)">ดูคำตอบ</button></div>
+    <div style="padding:18px 4px 0"><div style="font-size:24px;font-weight:700;line-height:1.25">มีอะไรไม่สบายใจ<br>เล่าให้ฟังได้นะ</div>
+      <div class="small muted" style="margin-top:6px">เรื่องงาน เรื่องคน หรือเรื่องเล็ก ๆ ที่ค้างใจ ส่งถึงผู้ดูแลระบบคนเดียว</div></div>
+    <div class="m-form m-f">
+      <div class="m-seg" id="wa"><button data-a="1" class="${WH.anon ? 'on' : ''}">ไม่ระบุชื่อ</button><button data-a="0" class="${!WH.anon ? 'on' : ''}">ระบุชื่อ</button></div>
+      <div class="small muted" style="margin-top:-6px">${WH.anon ? 'ระบบไม่บันทึกชื่อและ LINE ของคุณ แต่ถ้าเนื้อหาเจาะจงมาก คนอ่านอาจเดาได้' : 'ผู้ดูแลระบบจะเห็นชื่อของคุณ'}</div>
+      <div><label>หมวด</label><div style="display:flex;flex-wrap:wrap;gap:6px" id="wc">${cats.map(c => chip(c, c === WH.cat, 'c')).join('')}</div></div>
+      <div><label for="wt">เล่าเรื่องของคุณ</label><textarea id="wt" style="min-height:120px" placeholder="พิมพ์ได้เต็มที่เลยค่ะ"></textarea></div>
+      <div><label>อยากให้เป็นแบบไหน</label><div style="display:flex;flex-wrap:wrap;gap:6px" id="ww">${['แค่อยากระบาย', 'อยากให้ช่วยดูแล'].map(c => chip(c, c === WH.wish, 'w')).join('')}</div></div>
+    </div>
+    <div style="height:18px"></div><button class="m-dkbtn" id="send" style="background:#2F5640">ส่งเรื่องอย่างเป็นส่วนตัว</button>
+    <div class="small muted center" style="margin-top:10px">ส่งแล้วจะได้เลขเคสไว้กลับมาดูคำตอบ</div>`;
+  bindBack();
+  const keep = () => { WH.text = $('#wt').value; };
+  $('#wt').value = WH.text || '';
+  $('#wl').onclick = () => { keep(); WH.view = 'list'; renderWhisper(); };
+  $('#wa').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); WH.anon = b.dataset.a === '1'; renderWhisper(); } };
+  $('#wc').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); WH.cat = b.dataset.c; renderWhisper(); } };
+  $('#ww').onclick = e => { const b = e.target.closest('button'); if (b) { keep(); WH.wish = b.dataset.w; renderWhisper(); } };
+  $('#send').onclick = async () => {
+    const b = $('#send'); b.disabled = true;
+    try {
+      const r = await api('whisper', { anon: WH.anon, cat: WH.cat, wish: WH.wish, text: $('#wt').value });
+      whStore.add({ id: r.id, key: r.key }); WH.text = '';
+      openSheet(`<div class="center"><div style="font-size:13px" class="muted">ส่งเรื่องแล้ว</div>
+        <div style="font-size:34px;font-weight:700;margin:6px 0">${esc(r.id)}</div>
+        <div class="m-info" style="justify-content:center;font-size:15px">รหัสดูคำตอบ <b style="letter-spacing:2px">${esc(r.key)}</b></div>
+        <p class="small muted">แอปจำไว้ให้แล้ว แต่ถ้าเปลี่ยนเครื่อง ให้ใช้เลขเคสกับรหัสนี้ดูคำตอบ (จดไว้นะคะ)</p>
+        <button class="m-dkbtn" id="ok">เรียบร้อย</button></div>`);
+      $('#ok').onclick = () => { closeSheet(); WH.view = 'list'; renderWhisper(); };
     } catch (e) { toast(e.message, 5000); b.disabled = false; }
   };
+}
+async function renderWhisperList() {
+  const saved = whStore.get();
+  $('#app').innerHTML = `<div class="m-head"><button class="m-back" id="wb" aria-label="กลับ">${ic(IC.back)}</button><h2>เรื่องที่ส่งไว้</h2></div>
+    <div id="wlist"><div class="spin"></div></div>
+    <div class="m-form m-f"><div class="small muted">ส่งจากเครื่องอื่น? ใส่เลขเคสกับรหัส</div>
+      <div class="m-t2"><input id="wi" placeholder="#001"><span></span><input id="wk" placeholder="รหัส 6 ตัว" maxlength="6" autocapitalize="characters"></div>
+      <button class="m-sm" id="wadd" style="align-self:flex-start">เพิ่ม</button></div>`;
+  $('#wb').onclick = () => { WH.view = 'new'; renderWhisper(); };
+  $('#wadd').onclick = () => { const id = $('#wi').value.trim(), key = $('#wk').value.trim().toUpperCase(); if (!id || !key) return;
+    whStore.add({ id: id.startsWith('#') ? id : '#' + id, key }); renderWhisperList(); };
+  if (!saved.length) { $('#wlist').innerHTML = '<div class="m-req center muted">ยังไม่มีเรื่องที่ส่งจากเครื่องนี้</div>'; return; }
+  try {
+    const list = await api('whisperGet', { cases: saved });
+    $('#wlist').innerHTML = list.map(c => `<div class="m-req"><div class="m-row"><b>${esc(c.id)} · ${esc(c.cat)}</b>${pill(c.status === 'ตอบแล้ว' ? 'อนุมัติ' : 'รออนุมัติ').replace(/>[^<]+</, '>' + (c.status === 'ตอบแล้ว' ? 'ตอบแล้ว' : 'รออ่าน') + '<')}</div>
+      <div class="small muted">ส่งเมื่อ ${esc(c.at)}</div>
+      ${c.reply ? `<div class="m-info" style="display:block;margin-top:6px"><b>คำตอบ</b> · ${esc(c.repliedAt)}<div style="margin-top:4px;white-space:pre-wrap">${esc(c.reply)}</div></div>` : ''}</div>`).join('')
+      || '<div class="m-req center muted">ไม่พบเคส ตรวจเลขเคสและรหัสอีกครั้ง</div>';
+  } catch (e) { $('#wlist').innerHTML = `<div class="m-req muted">${esc(e.message)}</div>`; }
 }
 
 // ---------- คำขอของฉัน ----------
@@ -409,14 +755,15 @@ function pill(s) {
 }
 function renderMine() {
   const list = ME.requests.map(r => `
-    <div class="item">
-      <div class="row" style="justify-content:space-between"><b>${esc(r.type)} · ${esc(r.amountText)}</b>${pill(r.status)}</div>
+    <div class="m-req">
+      <div class="m-row"><b>${esc(r.type)} · ${esc(r.amountText)}</b>${pill(r.status)}</div>
       <div class="small muted">${esc(r.range)} · ${esc(r.id)}</div>
       ${r.reason ? `<div class="small">${esc(r.reason)}</div>` : ''}
       ${r.note ? `<div class="small" style="color:var(--red)">หมายเหตุ: ${esc(r.note)}</div>` : ''}
-      ${r.status === 'รออนุมัติ' ? `<button class="btn no" style="margin-top:8px;padding:9px" data-cancel="${esc(r.id)}">ยกเลิกคำขอ</button>` : ''}
-    </div>`).join('') || '<p class="muted center">ยังไม่มีคำขอ</p>';
-  $('#app').innerHTML = `<h2 style="margin:6px 2px 14px">คำขอของฉัน</h2><div class="card">${list}</div>`;
+      ${r.status === 'รออนุมัติ' ? `<button class="btn no" style="margin-top:6px;padding:10px;border-radius:999px" data-cancel="${esc(r.id)}">ยกเลิกคำขอ</button>` : ''}
+    </div>`).join('') || `<div class="m-req center"><div class="muted">ยังไม่มีคำขอ</div>
+      <button class="m-sm" style="align-self:center;margin-top:6px" onclick="go('leave')">ขอลา</button></div>`;
+  $('#app').innerHTML = `<div class="m-head"><h2 style="font-size:22px;padding:8px 4px 4px">คำขอของฉัน</h2></div>${list}`;
   document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api('cancel', { id: b.dataset.cancel }); toast('ยกเลิกแล้ว'); await reload(); }
@@ -486,6 +833,15 @@ async function renderAdmin() {
 
     ${pending ? `<div class="card"><h3>รออนุมัติ<span class="badge">${pending}</span></h3>${binds}${reqs}</div>` : ''}
 
+    ${A.whispers ? `<div class="card"><h3>โหมดกระซิบ${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length ? `<span class="badge">${A.whispers.filter(w => w.status !== 'ตอบแล้ว').length} ใหม่</span>` : ''}</h3>
+      ${A.whispers.map(w => `<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(w.id)} · ${esc(w.cat)}</b>
+          <span class="pill ${w.status === 'ตอบแล้ว' ? 'p-ok' : 'p-wait'}">${esc(w.status)}</span></div>
+        <div class="small muted">${esc(w.who)} · ${esc(w.wish)} · ${esc(w.at)}</div>
+        <div class="small" style="white-space:pre-wrap;margin-top:4px">${esc(w.text)}</div>
+        ${w.reply ? `<div class="small" style="color:var(--green);margin-top:4px">ตอบแล้ว: ${esc(w.reply)}</div>`
+          : `<button class="btn ghost" style="margin-top:8px;padding:10px" data-wh="${esc(w.id)}">ตอบกลับ</button>`}</div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีเรื่อง</p>'}
+      <p class="small muted" style="margin:10px 0 0">เห็นเฉพาะผู้ดูแลระบบ · คำตอบจะแสดงให้ผู้ส่งเห็นในแอป</p></div>` : ''}
+
     <div class="card"><h3>อยู่ในคลินิกวันนี้ (${present.length})</h3>
       ${ppl(present) || '<p class="small muted" style="margin:0">ยังไม่มีใครลงเวลาเข้า</p>'}</div>
 
@@ -498,6 +854,14 @@ async function renderAdmin() {
     ${up ? `<div class="card"><h3>วันหยุดที่กำลังจะมาถึง</h3>${up}</div>` : ''}`;
 
   $('#rf').onclick = renderAdmin;
+  document.querySelectorAll('[data-wh]').forEach(b => b.onclick = () => {
+    openSheet(`<h3 style="margin-top:0">ตอบเคส ${esc(b.dataset.wh)}</h3><textarea id="wr" placeholder="ข้อความถึงผู้ส่ง"></textarea>
+      <div class="grid2" style="margin-top:12px"><button class="btn ghost" id="wc0">กลับ</button><button class="btn primary" id="ws">ส่งคำตอบ</button></div>`);
+    $('#wc0').onclick = closeSheet;
+    $('#ws').onclick = async () => { const x = $('#ws'); x.disabled = true;
+      try { await api('whisperReply', { id: b.dataset.wh, reply: $('#wr').value }); closeSheet(); toast('ส่งคำตอบแล้ว'); renderAdmin(); }
+      catch (e) { toast(e.message); x.disabled = false; } };
+  });
   document.querySelectorAll('[data-bind]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api('approveBind', { code: b.dataset.bind, approve: b.dataset.ok === '1' }); toast('บันทึกแล้ว'); renderAdmin(); }
