@@ -576,7 +576,10 @@ function compress(file, max = 720, q = 0.72) {
 let LF = { type: 'ลากิจ', mode: 'one', half: 'เช้า' };
 function renderLeave() {
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'หยุดชดเชย', 'ลาไม่รับค่าจ้าง', 'ลาคลอด', 'ลาทำหมัน'];
+  const types = ['ลาป่วย', 'ลากิจ', 'พักร้อน', 'หยุดชดเชย', 'ลาไม่รับค่าจ้าง', 'ลาบวช', 'ลางานศพ', 'ลาแต่งงาน', 'ลาคลอด', 'ลาทำหมัน', 'ลารับราชการทหาร'];
+  const RULE = { 'ลาป่วย': 'แจ้งก่อนเข้างานอย่างน้อย 1 ชม. · 3 วันขึ้นไปต้องมีใบรับรองแพทย์', 'ลากิจ': 'แจ้งล่วงหน้า 3 วัน · เกิน 5 วัน/ปี เป็นลาไม่รับค่าจ้าง',
+    'พักร้อน': 'แจ้งล่วงหน้า 3 วัน · สะสมไปปีถัดไปได้', 'ลาบวช': 'ไม่เกิน 15 วัน · แจ้งล่วงหน้า 7 วัน', 'ลางานศพ': 'ไม่เกิน 5 วัน/ครั้ง · แจ้งล่วงหน้า 1 วัน',
+    'ลาแต่งงาน': 'ไม่เกิน 3 วัน/ครั้ง · แจ้งล่วงหน้า 15 วัน', 'ลาคลอด': 'แจ้งล่วงหน้า 30 วัน', 'ลารับราชการทหาร': 'ได้ค่าจ้างไม่เกิน 60 วัน/ปี · แสดงหลักฐานภายใน 7 วัน' };
   const bal = Object.fromEntries(ME.balances.map(b => [b.type, b]));
   if (LF.type !== 'ลากิจ' && LF.mode === 'hour') LF.mode = 'one';
   const hourly = LF.mode === 'hour';
@@ -588,7 +591,7 @@ function renderLeave() {
   $('#app').innerHTML = `
     <div class="m-head"><button class="m-back" id="lvBack" aria-label="กลับหน้าแรก">${ic(IC.back)}</button><h2>ขอลา</h2></div>
     <div class="m-chipsx" style="margin-top:18px" id="types">${types.map(t => `<button class="m-type ${t === LF.type ? 'on' : ''}" data-t="${t}"><small>${t}</small>${chipVal(t)}</button>`).join('')}</div>
-    ${b && b.note ? `<div class="small muted" style="padding:6px 4px 0">${esc(LF.type)}: ${esc(b.note)}</div>` : ''}
+    <div class="small muted" style="padding:6px 4px 0">${RULE[LF.type] ? esc(RULE[LF.type]) : ''}${b && b.note ? (RULE[LF.type] ? ' · ' : '') + esc(b.note) : ''}</div>
     <div class="m-form m-f">
       <div class="m-seg" id="mode">${seg.map(([v, l]) => `<button data-m="${v}" class="${LF.mode === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       ${LF.mode === 'multi'
@@ -829,7 +832,7 @@ async function renderAdmin(refresh = true) {
   }
   const A = ADM.A, pending = A.binds.length + A.requests.length;
   const newWh = (A.whispers || []).filter(w => w.status !== 'ตอบแล้ว').length;
-  const secs = [['overview', 'ภาพรวม'], ['requests', 'คำขอ', pending], ['weekly', 'วันหยุดพนักงาน'], ['holidays', 'วันหยุดนักขัตฤกษ์']]
+  const secs = [['overview', 'ภาพรวม'], ['requests', 'คำขอ', pending], ['weekly', 'วันหยุดพนักงาน'], ['holidays', 'วันหยุดนักขัตฤกษ์'], ['deposit', 'เงินประกัน', (A.deposits || []).filter(d => d.status === 'รอคืน').length]]
     .concat(A.whispers ? [['whisper', 'โหมดกระซิบ', newWh]] : []);
   $('#app').innerHTML = `
     <div class="a-top"><div class="a-brand"><i>Z</i>ZENZEN HR</div>
@@ -838,7 +841,7 @@ async function renderAdmin(refresh = true) {
     <div id="sec"></div>`;
   $('#rf').onclick = () => renderAdmin(true);
   $('#secs').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.sec = b.dataset.s; renderAdmin(false); } };
-  ({ overview: admOverview, requests: admRequests, weekly: admWeekly, holidays: admHolidays, whisper: admWhisper }[ADM.sec] || admOverview)(A);
+  ({ overview: admOverview, requests: admRequests, weekly: admWeekly, holidays: admHolidays, deposit: admDeposit, whisper: admWhisper }[ADM.sec] || admOverview)(A);
 }
 const goSec = s => { ADM.sec = s; renderAdmin(false); window.scrollTo(0, 0); };
 function pill2(s) {
@@ -1015,6 +1018,36 @@ async function admHolidays(A) {
   $('#hsave').onclick = async () => { const x = $('#hsave'); x.disabled = true;
     try { const r = await api('saveHolidays', { year: H.year, list: L }); toast(`บันทึกแล้ว ${r.saved} วัน`); ADM.hol = null; renderAdmin(); }
     catch (e) { toast(e.message, 5000); x.disabled = false; } };
+}
+function admDeposit(A) {
+  const D = A.deposits || [], staff = A.weekly || [];
+  const pc = s => s === 'คืนแล้ว' ? 'p-ok' : s === 'รอคืน' ? 'p-no' : s === 'หักครบแล้ว' ? 'p-cancel' : 'p-wait';
+  const t = new Date(), ym = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
+  const held = D.filter(d => d.status !== 'คืนแล้ว').reduce((a, d) => a + d.held, 0);
+  $('#sec').innerHTML = `<div class="a-grid">
+    <div class="a-card"><h3>เงินประกันที่ถืออยู่</h3><div class="a-big">${held.toLocaleString()}<span style="font-size:18px;color:var(--muted)"> บาท</span></div>
+      <div class="small muted" style="margin-top:8px">หักเดือนละ 1,000 บาท 5 งวด (ตามสัญญา) เฉพาะตำแหน่งที่ดูแลเงินหรือทรัพย์สิน · คืนในงวดเงินเดือนถัดไปหลังลาออก</div>
+      ${D.filter(d => d.status === 'รอคืน').map(d => `<div class="a-warn" style="margin-top:8px">ต้องคืน ${esc(d.nick)} ${d.held.toLocaleString()} บาท ภายในงวด ${esc(d.refundDue)}</div>`).join('')}</div>
+    <div class="a-card wide"><h3>รายชื่อที่หักเงินประกัน</h3>
+      ${D.map(d => `<div class="a-row"><div class="m-av" style="width:38px;height:38px;font-size:14px">${initial(d.nick)}</div>
+        <div class="g"><b>${esc(d.nick)}</b> <span class="small muted">${esc(d.code)} · เริ่ม ${esc(d.start)}</span>
+          <div class="small">หักแล้ว <b>${d.done}/${d.months}</b> งวด · ${d.held.toLocaleString()} บาท${d.refunded ? ` · คืนเมื่อ ${esc(d.refunded)}` : ''}</div>
+          <div class="m-bar" style="margin-top:6px"><i style="width:${d.months ? d.done / d.months * 100 : 0}%;background:var(--magenta)"></i></div></div>
+        <div style="text-align:right">${pill(d.status).replace(/pill [\w-]+/, 'pill ' + pc(d.status))}
+          ${d.status === 'รอคืน' ? `<div><button class="m-sm" style="margin-top:6px" data-ref="${esc(d.code)}">บันทึกว่าคืนแล้ว</button></div>` : ''}</div></div>`).join('') || '<p class="small muted" style="margin:0">ยังไม่มีรายการ เพิ่มด้านล่างได้</p>'}
+      <div class="m-f" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px;align-items:end">
+        <div><label for="dc">พนักงาน</label><select id="dc">${staff.map(p => `<option value="${esc(p.code)}">${esc(p.nick)} (${esc(p.code)})</option>`).join('')}</select></div>
+        <div><label for="ds">เริ่มหักงวดเดือน</label><input type="month" id="ds" value="${ym}"></div>
+        <div><label for="dp">หักเดือนละ (บาท)</label><input type="number" id="dp" value="1000" min="0"></div>
+        <div><label for="dn">จำนวนงวด</label><input type="number" id="dn" value="5" min="1"></div>
+        <button class="m-sm" id="dadd" style="height:48px">บันทึก</button></div>
+      <p class="small muted" style="margin:10px 0 0">ไฟล์ Payroll ดึงยอดนี้ไปใส่ช่อง "หักอื่นๆ" ให้อัตโนมัติในงวดที่ต้องหัก · ถ้าบันทึกรหัสเดิมซ้ำ จะเป็นการแก้ไขรายการเดิม</p></div></div>`;
+  $('#dadd').onclick = async () => { const x = $('#dadd'); x.disabled = true;
+    try { await api('saveDeposit', { code: $('#dc').value, start: $('#ds').value, per: $('#dp').value, months: $('#dn').value }); toast('บันทึกแล้ว'); renderAdmin(); }
+    catch (e) { toast(e.message, 5000); x.disabled = false; } };
+  $('#sec').querySelectorAll('[data-ref]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { await api('saveDeposit', { code: b.dataset.ref, refunded: true }); toast('บันทึกการคืนเงินแล้ว'); renderAdmin(); }
+    catch (e) { toast(e.message); b.disabled = false; } });
 }
 function admWhisper(A) {
   $('#sec').innerHTML = `<div class="a-grid"><div class="a-card wide"><h3>โหมดกระซิบ</h3>
