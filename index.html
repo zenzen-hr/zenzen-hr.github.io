@@ -831,12 +831,12 @@ function renderSlip() {
       <div class="m-row" style="padding:10px 0;border-top:1.5px solid var(--ink)"><b>รวมหัก</b><b style="color:var(--red)">${m(S.deduct.reduce((a, x) => a + x[1], 0))}</b></div></div>
     ${S.ytd ? `<div class="m-bento" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['รายได้สะสมปีนี้', S.ytd.income], ['ภาษีสะสม', S.ytd.tax], ['ประกันสังคมสะสม', S.ytd.sso]].map(([l, v]) =>
       `<div class="m-white" style="padding:12px"><span class="small muted">${l}</span><b style="font-size:15px">${m(v)}</b></div>`).join('')}</div>` : ''}
-    <div style="height:14px"></div><button class="m-dkbtn" id="spdf">ดาวน์โหลดสลิป (PDF)</button>
+    <div style="height:14px"></div><button class="m-dkbtn" id="spdf">บันทึกสลิป (พิมพ์ / PDF)</button>
     <div class="small muted center" style="margin-top:10px">สลิปนี้เห็นเฉพาะคุณ · สงสัยยอด ส่งเรื่องในโหมดกระซิบได้</div>`}`;
   $('#sh').onclick = () => { SLP.hide = !SLP.hide; renderSlip(); };
   $('#sk').onclick = e => { const b = e.target.closest('button'); if (b) { SLP.kind = b.dataset.k; SLP.i = 0; renderSlip(); } };
   if ($('#sm')) $('#sm').onclick = e => { const b = e.target.closest('button'); if (b) { SLP.i = +b.dataset.i; renderSlip(); } };
-  if ($('#spdf')) $('#spdf').onclick = () => S.pdf ? window.open(S.pdf, '_blank') : toast('ไฟล์ PDF ยังไม่พร้อม');
+  if ($('#spdf')) $('#spdf').onclick = () => S.pdf ? window.open(S.pdf, '_blank') : window.print();
 }
 
 // ---------- คำขอของฉัน ----------
@@ -1186,15 +1186,47 @@ function admPayroll(A) {
       <tr><th>พนักงาน</th><th>วันที่มา</th><th>สาย (ครั้ง/นาที)</th><th>ลืมลงออก</th><th>OT ที่อนุมัติ (ชม.)</th><th>ลาไม่รับค่าจ้าง (วัน)</th><th>ลาอื่น (วัน)</th></tr>
       ${S.rows.map(r => `<tr><td><b>${esc(r.nick)}</b></td><td>${r.days}</td><td class="${r.late ? 'low' : ''}">${r.late} / ${r.lateMin}</td><td class="${r.noOut ? 'low' : ''}">${r.noOut}</td><td>${r.ot}</td><td>${r.unpaid}</td><td>${r.leave}</td></tr>`).join('')}</table></div>
       <p class="small muted" style="margin:10px 0 0">สัญญาจ้าง: หักสายตามนาทีจริง · ลืมลงเวลาให้ยื่นขอลงเวลาย้อนหลังก่อนปิดงวด</p></div>
+    <div class="a-card wide" id="prun"><h3>รอบจ่ายเงินเดือน</h3><div class="small muted">กำลังโหลด…</div></div>
     <div class="a-card wide" style="padding:0;background:none"><div id="sub"></div></div></div>`;
-  admDeposit(A);
+  admDeposit(A); loadPayRun('salary');
 }
 function admCommission(A) {
   const P = payPeriod();
   $('#sec').innerHTML = `<div class="a-grid"><div class="a-card"><h3>ค่าคอม ${esc(P.comOf)}</h3><div class="a-big">จ่าย ${esc(P.com)}</div>
     <div class="small muted" style="margin-top:8px">คิดจากยอดขายวันที่ 1 ถึงสิ้นเดือน · จ่ายแยกจากเงินเดือนวันที่ 15 ของเดือนถัดไป · มีสลิปแยก · ไม่นำไปคิดประกันสังคม</div>
     ${A.links.commission ? `<a class="m-dkbtn" href="${esc(A.links.commission)}" target="_blank" style="display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none">เปิดไฟล์คำนวณค่าคอม</a>`
-      : `<div class="a-warn" style="margin-top:12px">ยังไม่ได้ผูกไฟล์ค่าคอม · ใส่ลิงก์ไฟล์ในชีตตั้งค่า แถวคีย์ <b>commission_sheet_url</b></div>`}</div></div>`;
+      : `<div class="a-warn" style="margin-top:12px">ยังไม่ได้ผูกไฟล์ค่าคอม · ใส่ลิงก์ไฟล์ในชีตตั้งค่า แถวคีย์ <b>commission_sheet_url</b></div>`}</div>
+    <div class="a-card wide" id="prun"><h3>รอบจ่ายค่าคอม</h3><div class="small muted">กำลังโหลด…</div></div></div>`;
+  loadPayRun('commission');
+}
+async function loadPayRun(kind) {
+  try { drawPayRun(kind, await api('payStatus')); }
+  catch (e) { const b = $('#prun'); if (b) b.innerHTML = `<h3>รอบจ่าย</h3><div class="a-warn">${esc(e.message)}</div>`; }
+}
+function drawPayRun(kind, R) {
+  const box = $('#prun'); if (!box) return;
+  const X = R[kind], f = n => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const step = X.status === 'จ่ายแล้ว' ? 3 : X.status === 'ยืนยันแล้ว' ? 2 : 1, nm = kind === 'salary' ? 'เงินเดือน' : 'ค่าคอม';
+  const iso = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), btn2 = 'background:#fff;color:var(--ink);border:1.5px solid var(--line);margin-top:8px';
+  box.innerHTML = `<h3>รอบจ่าย${nm} ${esc(X.label || '')} <a href="${esc(R.url)}" target="_blank" class="small" style="color:var(--magenta)">เปิดไฟล์ Payroll</a></h3>
+    ${!X.key ? '<div class="small muted">ยังไม่มีงวดที่รอจ่าย</div>' : `
+    <div class="a-tl"><div>1. ตรวจตัวเลขในแท็บ ${esc(X.tab)}<b>${X.count} คน · สุทธิ ${f(X.net)}</b></div><div>2. ยืนยันงวด<b>${step >= 2 ? '✓ ล็อกตัวเลขแล้ว' : 'รอยืนยัน'}</b></div>
+      <div>3. จ่ายแล้ว<b>${step >= 3 ? '✓ ' + esc(X.paidAt) + ' · ' + esc(X.doc) : 'กำหนด ' + esc(X.pay)}</b></div></div>
+    <div style="overflow-x:auto;margin-top:10px"><table class="lt"><tr><th>ชื่อ</th><th>${kind === 'salary' ? 'รวมเงินได้' : 'ก่อนภาษี'}</th><th>รับสุทธิ</th></tr>
+      ${X.people.map(p => `<tr><td>${esc(p.name)}</td><td>${f(p.gross)}</td><td><b>${f(p.net)}</b></td></tr>`).join('')}
+      <tr><td><b>รวม</b></td><td><b>${f(X.gross)}</b></td><td><b>${f(X.net)}</b></td></tr></table></div>
+    ${step === 1 ? `<button class="m-dkbtn" id="pc" style="margin-top:12px">ยืนยันงวด (ล็อกตัวเลข)</button>` : ''}
+    ${step === 2 ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><label class="small">วันที่โอน <input type="date" id="pd" value="${iso}" style="padding:8px;border:1px solid var(--line);border-radius:10px"></label>
+      <button class="m-dkbtn" id="pp" style="flex:1">โอนแล้ว · กดจ่ายแล้ว</button></div><button class="m-dkbtn" id="pc" style="${btn2}">ดึงตัวเลขล่าสุดแล้วยืนยันใหม่</button>` : ''}
+    <p class="small muted" style="margin:10px 0 0">กด "จ่ายแล้ว" → ประกาศสลิปให้พนักงาน + แจ้งทาง LINE + ลงรายจ่ายรายคนในไฟล์ Financial (เซนเซน เมดิคอล) อัตโนมัติ${kind === 'commission' ? ' + ติ๊กจ่ายแล้วในไฟล์ค่าคอม' : ''}</p>`}
+    ${kind === 'salary' && R.remit.length ? `<h3 style="margin-top:18px">นำส่งภาษีและประกันสังคม</h3><div style="overflow-x:auto"><table class="lt"><tr><th>เดือนที่จ่าย</th><th>ภ.ง.ด.1 (ภายใน 7)</th><th>ประกันสังคม (ภายใน 15) รวมส่วนบริษัท</th></tr>
+      ${R.remit.map(o => `<tr><td><b>${esc(o.label)}</b></td>${[['tax', o.tax, o.taxDone, o.taxDue], ['sso', o.sso, o.ssoDone, o.ssoDue]].map(([k, v, d, due]) =>
+        `<td>${f(v)}<div class="small muted">${d ? '✓ ' + esc(d) : 'ครบกำหนด ' + esc(due)}</div>${!d && v ? `<button class="m-dkbtn" data-rk="${k}" data-rm="${o.month}" style="padding:6px 10px;font-size:13px;margin-top:4px">นำส่งแล้ว</button>` : ''}</td>`).join('')}</tr>`).join('')}</table></div>
+      <p class="small muted" style="margin:8px 0 0">กด "นำส่งแล้ว" → ลงรายจ่ายในไฟล์ Financial ให้อัตโนมัติ</p>` : ''}`;
+  const run = async (a, d, msg) => { try { toast('กำลังบันทึก…'); drawPayRun(kind, await api(a, d)); toast(msg); } catch (e) { toast(e.message, 5000); } };
+  if ($('#pc')) $('#pc').onclick = () => confirm(`ยืนยันงวด${nm} ${X.label}? ระบบจะล็อกตัวเลขจากไฟล์ Payroll ตอนนี้`) && run('payConfirm', { kind }, 'ยืนยันงวดแล้ว');
+  if ($('#pp')) $('#pp').onclick = () => confirm(`ยืนยันว่าโอน${nm} ${X.label} แล้ว? จะประกาศสลิป แจ้ง LINE และลงรายจ่ายทันที`) && run('payPaid', { kind, key: X.key, date: $('#pd').value }, 'บันทึกจ่ายแล้ว · ส่งสลิปให้พนักงานแล้ว');
+  box.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => confirm('บันทึกว่านำส่งแล้ว และลงรายจ่ายในไฟล์ Financial?') && run('payRemit', { kind: b.dataset.rk, month: b.dataset.rm }, 'ลงรายการนำส่งแล้ว'));
 }
 function admStaff(A) {
   const E = (A.employees || []).filter(e => e.status !== 'ลาออก');
