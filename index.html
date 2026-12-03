@@ -1063,20 +1063,33 @@ function admDocs(A) {
         ${K === 'contract' ? `<div><label for="dsg">วันที่ทำสัญญา</label><input id="dsg" type="date" value="${today}"></div>
           <div><label for="dst">วันเริ่มงาน</label><input id="dst" type="date"></div>
           <div><label for="dpd">ทดลองงาน (วัน)</label><input id="dpd" type="number" value="119"></div>
-          <div><label for="dps">เงินเดือนช่วงทดลองงาน</label><input id="dps" type="number" placeholder="เว้นว่าง = เท่าเงินเดือน"></div>`
+          <div><label for="dps">เงินเดือนช่วงทดลองงาน</label><input id="dps" type="number" placeholder="เว้นว่าง = เท่าเงินเดือน"></div>
+          <div style="grid-column:1/-1;margin-top:6px"><b>ข้อมูลตามบัตรประชาชน</b> <span class="small muted">· ใช้ในสัญญาฉบับนี้เท่านั้น ไม่บันทึกในระบบ · เว้นว่างได้ ช่องนั้นจะเป็นเส้นประให้เขียนเอง</span></div>
+          <div><label for="xid">เลขบัตรประชาชน</label><input id="xid" inputmode="numeric" maxlength="17" placeholder="1-2345-67890-12-3"></div>
+          <div><label for="xbd">วันเกิด</label><input id="xbd" type="date"></div>
+          <div><label for="xho">บ้านเลขที่</label><input id="xho"></div>
+          <div><label for="xmo">หมู่</label><input id="xmo"></div>
+          <div><label for="xrd">ถนน / ซอย</label><input id="xrd"></div>
+          <div><label for="xtb">ตำบล / แขวง</label><input id="xtb"></div>
+          <div><label for="xap">อำเภอ / เขต</label><input id="xap"></div>
+          <div><label for="xpv">จังหวัด</label><input id="xpv"></div>
+          <div><label for="xzp">รหัสไปรษณีย์</label><input id="xzp" inputmode="numeric" maxlength="5"></div>
+          <div><label for="xph">โทรศัพท์</label><input id="xph" inputmode="tel"></div>`
         : `<div style="grid-column:span 2"><label for="dpu">ออกให้เพื่อ</label><input id="dpu" placeholder="เช่น ประกอบการขอสินเชื่อ / ยื่นวีซ่า"></div>`}
       </div>
       <div style="height:14px"></div><button class="m-dkbtn" id="dgo" style="max-width:360px">สร้างเอกสาร</button>
       <div id="dout" style="margin-top:12px"></div>
       <p class="small muted" style="margin:12px 0 0">${K === 'contract'
-        ? 'ใช้สัญญาจ้างของบริษัทเป็นแม่แบบ ระบบกรอกชื่อ ตำแหน่ง วันเริ่มงาน เงินเดือน (ตัวเลขและตัวอักษร) และระยะทดลองงานให้ · ข้อมูลส่วนตัว เลขบัตร และที่อยู่เว้นไว้ให้พนักงานกรอกเอง'
+        ? 'ใช้สัญญาจ้างของบริษัทเป็นแม่แบบ ระบบกรอกชื่อ ตำแหน่ง วันเริ่มงาน เงินเดือน (ตัวเลขและตัวอักษร) ระยะทดลองงาน และข้อมูลตามบัตรที่กรอกให้ · อายุคำนวณจากวันเกิด · ระบบตรวจเลขบัตรว่าถูกต้องตามหลักตรวจสอบ'
         : 'ระบบดึงชื่อ ตำแหน่ง แผนก และวันเริ่มงานจากชีตพนักงาน'} · เงินเดือนไม่ถูกเก็บในระบบ HR · ไฟล์อยู่ในโฟลเดอร์ "ZENZEN HR – เอกสาร" ใน Google Drive แก้ไขต่อได้ก่อนพิมพ์</p></div></div>`;
   $('#dk').onclick = e => { const b = e.target.closest('button'); if (b) { DOCF.kind = b.dataset.k; admDocs(A); } };
   $('#dgo').onclick = async () => {
     const x = $('#dgo'); x.disabled = true; x.textContent = 'กำลังสร้าง…';
     const v = id => $(id) ? $(id).value : '';
     try {
-      const r = await api('makeDoc', { kind: K, code: v('#de'), salary: v('#dsal'), signed: v('#dsg'), start: v('#dst'), probDays: v('#dpd'), probSalary: v('#dps'), purpose: v('#dpu') });
+      const r = await api('makeDoc', { kind: K, code: v('#de'), salary: v('#dsal'), signed: v('#dsg'), start: v('#dst'), probDays: v('#dpd'), probSalary: v('#dps'), purpose: v('#dpu'),
+        idNo: v('#xid'), birth: v('#xbd'), house: v('#xho'), moo: v('#xmo'), road: v('#xrd'), tambon: v('#xtb'), amphoe: v('#xap'), province: v('#xpv'), zip: v('#xzp'), phone: v('#xph') });
+      document.querySelectorAll('#sec input[id^="x"]').forEach(i => i.value = '');
       $('#dout').innerHTML = `<div class="a-ok">✓ สร้างแล้ว: <a href="${esc(r.url)}" target="_blank" style="color:var(--green);font-weight:600">${esc(r.title)}</a></div>`;
     } catch (e) { toast(e.message, 6000); }
     x.disabled = false; x.textContent = 'สร้างเอกสาร';
