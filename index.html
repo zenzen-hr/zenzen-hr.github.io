@@ -282,7 +282,8 @@ async function boot() {
     if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
     if (GAS_URL.includes('PASTE_')) throw new Error('ยังไม่ได้ใส่ลิงก์ Apps Script ในไฟล์ index.html');
     const qTab = new URLSearchParams(location.search).get('tab');
-    if (['home', 'leave', 'mine', 'admin', 'fix', 'swap', 'ot', 'whisper'].includes(qTab)) TAB = qTab;
+    if (['home', 'leave', 'mine', 'admin', 'fix', 'swap', 'ot', 'whisper', 'slip'].includes(qTab)) TAB = qTab;
+    if (qTab === 'slip') SLP.kind = new URLSearchParams(location.search).get('k') === 'commission' ? 'commission' : 'salary';
     await reload();
   } catch (e) {
     $('#app').innerHTML = `<div class="card center" style="margin-top:40px"><h3>เปิดแอปไม่สำเร็จ</h3>
