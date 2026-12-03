@@ -187,6 +187,16 @@
   .a-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 2px;scrollbar-width:none}
   .a-tabs button{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#fff;font:inherit;font-size:14px;color:var(--ink2);cursor:pointer}
   .a-tabs button.on{background:var(--ink);color:#fff}
+  .a-tabs .ai{display:none}
+  @media(min-width:900px){
+    body.adm .wrap{max-width:1360px}
+    .a-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;margin-top:14px}
+    .a-shell #sec>.a-hero:first-child,.a-shell #sec>.a-grid:first-child,.a-shell #sec>.a-card:first-child{margin-top:0}
+    .a-tabs{flex-direction:column;position:sticky;top:16px;background:#fff;border-radius:24px;padding:10px;margin:0;overflow:visible;gap:2px}
+    .a-tabs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border-radius:14px;padding:11px 12px}
+    .a-tabs button .ai{display:flex;color:var(--muted)} .a-tabs button.on .ai{color:#fff}
+    .a-tabs button .al{flex:1} .a-tabs button:hover:not(.on){background:var(--bg)}
+  }
   .a-tabs b{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:var(--magenta);color:#fff;font-size:11px;padding:0 5px}
   .a-hero{margin-top:14px;background:#2B2126;color:#fff;border-radius:28px;padding:22px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
   .a-hero h1{margin:4px 0 0;font-size:26px;line-height:1.2}
@@ -832,16 +842,19 @@ async function renderAdmin(refresh = true) {
   }
   const A = ADM.A, pending = A.binds.length + A.requests.length;
   const newWh = (A.whispers || []).filter(w => w.status !== 'ตอบแล้ว').length;
-  const secs = [['overview', 'ภาพรวม'], ['requests', 'คำขอ', pending], ['weekly', 'วันหยุดพนักงาน'], ['holidays', 'วันหยุดนักขัตฤกษ์'], ['docs', 'เอกสาร'], ['deposit', 'เงินประกัน', (A.deposits || []).filter(d => d.status === 'รอคืน').length]]
-    .concat(A.whispers ? [['whisper', 'โหมดกระซิบ', newWh]] : []);
+  const nDep = (A.deposits || []).filter(d => d.status === 'รอคืน').length;
+  const secs = [['overview', 'ภาพรวม'], ['requests', 'คำขอ', pending], ['shift', 'ตารางกะ'], ['time', 'เวลาเข้า-ออก'], ['payroll', 'เงินเดือน', nDep], ['commission', 'ค่าคอม'],
+    ['docs', 'เอกสาร HR'], ['staff', 'พนักงาน']].concat(A.whispers ? [['whisper', 'โหมดกระซิบ', newWh]] : []).concat([['settings', 'ตั้งค่า']]);
+  if (ADM.sec === 'weekly' || ADM.sec === 'holidays') { ADM.shiftTab = ADM.sec; ADM.sec = 'shift'; }
+  if (ADM.sec === 'deposit') ADM.sec = 'payroll';
   $('#app').innerHTML = `
     <div class="a-top"><div class="a-brand"><i>Z</i>ZENZEN HR</div>
       <button class="m-sm" id="rf" style="background:#fff;color:var(--ink)">↻ รีเฟรช</button></div>
-    <div class="a-tabs" id="secs">${secs.map(([k, l, n]) => `<button data-s="${k}" class="${ADM.sec === k ? 'on' : ''}">${l}${n ? `<b>${n}</b>` : ''}</button>`).join('')}</div>
-    <div id="sec"></div>`;
+    <div class="a-shell"><nav class="a-tabs" id="secs">${secs.map(([k, l, n]) => `<button data-s="${k}" class="${ADM.sec === k ? 'on' : ''}"><span class="ai">${ic(AIC[k] || '', 18, 1.9)}</span><span class="al">${l}</span>${n ? `<b>${n}</b>` : ''}</button>`).join('')}</nav>
+    <div id="sec"></div></div>`;
   $('#rf').onclick = () => renderAdmin(true);
   $('#secs').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.sec = b.dataset.s; renderAdmin(false); } };
-  ({ overview: admOverview, requests: admRequests, weekly: admWeekly, holidays: admHolidays, deposit: admDeposit, docs: admDocs, whisper: admWhisper }[ADM.sec] || admOverview)(A);
+  ({ overview: admOverview, requests: admRequests, shift: admShift, time: admTime, payroll: admPayroll, commission: admCommission, docs: admDocs, staff: admStaff, whisper: admWhisper, settings: admSettings }[ADM.sec] || admOverview)(A);
 }
 const goSec = s => { ADM.sec = s; renderAdmin(false); window.scrollTo(0, 0); };
 function pill2(s) {
@@ -912,7 +925,7 @@ function admOverview(A) {
         <div class="scroll" style="overflow-x:auto"><table class="lt"><tr><th>พนักงาน</th>${types.map(t => `<th>${t}</th>`).join('')}</tr>${bal}</table></div>
         <p class="small muted" style="margin:10px 0 0">ตัวแดง = เหลือน้อย · ลากิจคิดเป็นชั่วโมงได้ (8 ชม. = 1 วัน) · หยุดชดเชยใช้ได้ถึง 31 มี.ค. ปีถัดไป</p></div>
     </div>`;
-  $('#hW').onclick = () => goSec('weekly'); $('#hR').onclick = () => goSec('requests');
+  $('#hW').onclick = () => { ADM.shiftTab = 'weekly'; goSec('shift'); }; $('#hR').onclick = () => goSec('requests');
   if ($('#allR')) $('#allR').onclick = e => { e.preventDefault(); goSec('requests'); };
   if ($('#toWh')) $('#toWh').onclick = () => goSec('whisper');
 }
@@ -953,7 +966,7 @@ function admWeekly(A) {
     return o >= 0 && n > o && 6 + (n - o) > A.maxConsec ? `${p.nick} สัปดาห์ที่เปลี่ยนจะทำงานติดกัน ${6 + n - o} วัน` : ''; }).filter(Boolean);
   const t = new Date(), nm = new Date(t); nm.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7));
   const effDef = new Date(nm.getTime() - nm.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  $('#sec').innerHTML = `<div class="a-grid">
+  SEC().innerHTML = `<div class="a-grid">
     <div class="a-card wide"><h3>วันหยุดประจำสัปดาห์ของพนักงาน</h3>
       <div class="small muted" style="margin:-4px 0 10px">แตะช่องวันเพื่อตั้งเป็นวันหยุดของคนนั้น · วันหมอเข้า (${esc(A.doctorDays)}) เลือกไม่ได้ · คนทำงานจากบ้านไม่นับเป็นคนในคลินิก</div>
       <div style="overflow-x:auto"><table class="a-wk"><tr><th style="text-align:left">พนักงาน</th>${DAYS7.map(d => `<th>${DSH[d]}</th>`).join('')}</tr>
@@ -970,7 +983,7 @@ function admWeekly(A) {
       <div class="a-ok" style="margin-top:8px">✓ ห้ามหยุดวันหมอเข้า (ระบบล็อกไว้)</div>
       <div class="${consec.length ? 'a-warn' : 'a-ok'}" style="margin-top:8px">${consec.length ? '⚠️ ' + esc(consec.join(' · ')) + ` (เกิน ${A.maxConsec} วัน) ควรให้หยุดเพิ่มในสัปดาห์นั้น` : `✓ ไม่มีใครทำงานติดกันเกิน ${A.maxConsec} วัน`}</div>
       <div class="small muted" style="margin-top:10px">บันทึกแล้วพนักงานที่ถูกเปลี่ยนได้แจ้งเตือนทาง LINE พร้อมวันที่มีผล</div></div></div>`;
-  $('#sec').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ADM.wk[b.dataset.c] = b.dataset.d; admWeekly(A); });
+  SEC().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { ADM.wk[b.dataset.c] = b.dataset.d; admWeekly(A); });
   $('#saveWk').onclick = async () => { const x = $('#saveWk'); x.disabled = true;
     try { const r = await api('saveWeeklyOff', { effective: $('#eff').value, changes: changes.map(p => ({ code: p.code, day: ADM.wk[p.code] })) });
       toast(`บันทึกแล้ว ${r.saved} คน และแจ้งทาง LINE แล้ว`); renderAdmin(); }
@@ -980,15 +993,15 @@ async function admHolidays(A) {
   const y0 = new Date().getFullYear();
   ADM.holYear = ADM.holYear || (new Date().getMonth() >= 9 ? y0 + 1 : y0);
   if (!ADM.hol || ADM.hol.year !== ADM.holYear) {
-    $('#sec').innerHTML = '<div class="spin"></div>';
-    try { ADM.hol = await api('holidays', { year: ADM.holYear }); } catch (e) { $('#sec').innerHTML = `<div class="a-card">${esc(e.message)}</div>`; return; }
+    SEC().innerHTML = '<div class="spin"></div>';
+    try { ADM.hol = await api('holidays', { year: ADM.holYear }); } catch (e) { SEC().innerHTML = `<div class="a-card">${esc(e.message)}</div>`; return; }
   }
   const H = ADM.hol, L = H.list;
   const dow = v => ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'][new Date(v + 'T00:00:00').getDay()];
   const isDoc = v => (H.doctorDays || '').includes(dow(v).slice(0, 3));
   const on = L.filter(h => h.on), docN = on.filter(h => isDoc(h.date) && h.open).length;
   const may1 = v => v.slice(5) === '05-01';
-  $('#sec').innerHTML = `<div class="a-grid">
+  SEC().innerHTML = `<div class="a-grid">
     <div class="a-card wide"><div class="m-row" style="flex-wrap:wrap"><h3 style="margin:0">วันหยุดนักขัตฤกษ์ของบริษัท · ปี ${H.year + 543}</h3>
         <div class="m-seg" id="yr" style="min-width:200px">${[y0, y0 + 1].map(y => `<button data-y="${y}" class="${y === H.year ? 'on' : ''}">${y + 543}</button>`).join('')}</div></div>
       <div class="small muted" style="margin:8px 0 0">ติ๊กเลือกวันที่บริษัทให้เป็นวันหยุด คลินิกเปิดทุกวัน · วันที่เลือกแบบ "เปิด" ทุกคนได้เครดิตหยุดชดเชย 1 วัน · แบบ "ปิด" ทุกคนหยุดวันนั้น</div></div>
@@ -1009,9 +1022,9 @@ async function admHolidays(A) {
         <button class="m-sm" id="hadd" style="height:48px;align-self:end">+ เพิ่ม</button></div>
       <div style="height:16px"></div><button class="m-dkbtn" id="hsave" ${on.length >= 13 ? '' : 'disabled'}>บันทึกและประกาศให้พนักงาน</button></div></div>`;
   $('#yr').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.holYear = +b.dataset.y; admHolidays(A); } };
-  $('#sec').querySelectorAll('[data-on]').forEach(c => c.onchange = () => { L[+c.dataset.on].on = c.checked; admHolidays(A); });
-  $('#sec').querySelectorAll('[data-open]').forEach(c => c.onchange = () => { L[+c.dataset.open].open = c.value === '1'; admHolidays(A); });
-  $('#sec').querySelectorAll('[data-del]').forEach(c => c.onclick = () => { L.splice(+c.dataset.del, 1); admHolidays(A); });
+  SEC().querySelectorAll('[data-on]').forEach(c => c.onchange = () => { L[+c.dataset.on].on = c.checked; admHolidays(A); });
+  SEC().querySelectorAll('[data-open]').forEach(c => c.onchange = () => { L[+c.dataset.open].open = c.value === '1'; admHolidays(A); });
+  SEC().querySelectorAll('[data-del]').forEach(c => c.onclick = () => { L.splice(+c.dataset.del, 1); admHolidays(A); });
   $('#hadd').onclick = () => { const d = $('#hd').value, n = $('#hn').value.trim();
     if (!d || !n) return toast('ใส่วันที่และชื่อวันหยุด'); if (+d.slice(0, 4) !== H.year) return toast('วันที่ต้องอยู่ในปี ' + (H.year + 543));
     L.push({ date: d, name: n, src: 'บริษัทเพิ่มเอง', on: true, open: $('#ho').value === '1' }); L.sort((a, b) => a.date.localeCompare(b.date)); admHolidays(A); };
@@ -1024,7 +1037,7 @@ function admDeposit(A) {
   const pc = s => s === 'คืนแล้ว' ? 'p-ok' : s === 'รอคืน' ? 'p-no' : s === 'หักครบแล้ว' ? 'p-cancel' : 'p-wait';
   const t = new Date(), ym = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}`;
   const held = D.filter(d => d.status !== 'คืนแล้ว').reduce((a, d) => a + d.held, 0);
-  $('#sec').innerHTML = `<div class="a-grid">
+  SEC().innerHTML = `<div class="a-grid">
     <div class="a-card"><h3>เงินประกันที่ถืออยู่</h3><div class="a-big">${held.toLocaleString()}<span style="font-size:18px;color:var(--muted)"> บาท</span></div>
       <div class="small muted" style="margin-top:8px">หักเดือนละ 1,000 บาท 5 งวด (ตามสัญญา) เฉพาะตำแหน่งที่ดูแลเงินหรือทรัพย์สิน · คืนในงวดเงินเดือนถัดไปหลังลาออก</div>
       ${D.filter(d => d.status === 'รอคืน').map(d => `<div class="a-warn" style="margin-top:8px">ต้องคืน ${esc(d.nick)} ${d.held.toLocaleString()} บาท ภายในงวด ${esc(d.refundDue)}</div>`).join('')}</div>
@@ -1045,7 +1058,7 @@ function admDeposit(A) {
   $('#dadd').onclick = async () => { const x = $('#dadd'); x.disabled = true;
     try { await api('saveDeposit', { code: $('#dc').value, start: $('#ds').value, per: $('#dp').value, months: $('#dn').value }); toast('บันทึกแล้ว'); renderAdmin(); }
     catch (e) { toast(e.message, 5000); x.disabled = false; } };
-  $('#sec').querySelectorAll('[data-ref]').forEach(b => b.onclick = async () => { b.disabled = true;
+  SEC().querySelectorAll('[data-ref]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { await api('saveDeposit', { code: b.dataset.ref, refunded: true }); toast('บันทึกการคืนเงินแล้ว'); renderAdmin(); }
     catch (e) { toast(e.message); b.disabled = false; } });
 }
@@ -1054,7 +1067,7 @@ function admDocs(A) {
   const staff = A.weekly || [], K = DOCF.kind;
   const t = new Date(), today = new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const kinds = [['contract', 'สัญญาจ้าง'], ['work', 'รับรองการทำงาน'], ['salary', 'รับรองเงินเดือน']];
-  $('#sec').innerHTML = `<div class="a-grid">
+  SEC().innerHTML = `<div class="a-grid">
     <div class="a-card wide"><h3>ออกเอกสาร HR</h3>
       <div class="m-seg" id="dk" style="max-width:520px">${kinds.map(([k, l]) => `<button data-k="${k}" class="${K === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <div class="m-f" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:14px;align-items:end">
@@ -1094,6 +1107,76 @@ function admDocs(A) {
     } catch (e) { toast(e.message, 6000); }
     x.disabled = false; x.textContent = 'สร้างเอกสาร';
   };
+}
+const SEC = () => $('#sub') || $('#sec');
+const AIC = { overview: '<path d="M4 11l8-7 8 7v9H4z"/>', requests: '<path d="M8 6h12M8 12h12M8 18h12M4 6h0M4 12h0M4 18h0"/>', shift: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  time: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', payroll: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', commission: '<path d="M4 19l6-6 4 4 6-8"/><path d="M14 9h6v6"/>',
+  docs: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>', staff: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/>',
+  whisper: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>' };
+function admShift(A) {
+  ADM.shiftTab = ADM.shiftTab || 'weekly';
+  $('#sec').innerHTML = `<div class="m-seg" id="shs" style="max-width:420px;background:#fff">${[['weekly', 'วันหยุดประจำ'], ['holidays', 'วันหยุดนักขัตฤกษ์']].map(([k, l]) => `<button data-k="${k}" class="${ADM.shiftTab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div id="sub"></div>`;
+  $('#shs').onclick = e => { const b = e.target.closest('button'); if (b) { ADM.shiftTab = b.dataset.k; admShift(A); } };
+  (ADM.shiftTab === 'weekly' ? admWeekly : admHolidays)(A);
+}
+async function admTime(A) {
+  const P = ADM.tl || {}; const t = new Date(), iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const pf = new Date(t.getFullYear(), t.getDate() >= 26 ? t.getMonth() : t.getMonth() - 1, 26);
+  const from = P.from || iso(pf), to = P.to || iso(t), who = P.who || '';
+  $('#sec').innerHTML = `<div class="a-card"><div class="m-f" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+      <div><label for="tf">ตั้งแต่</label><input type="date" id="tf" value="${from}"></div><div><label for="tt">ถึง</label><input type="date" id="tt" value="${to}"></div>
+      <div><label for="tw">พนักงาน</label><select id="tw"><option value="">ทุกคน</option>${(A.weekly || []).map(p => `<option value="${esc(p.code)}" ${who === p.code ? 'selected' : ''}>${esc(p.nick)}</option>`).join('')}</select></div>
+      <button class="m-sm" id="tgo" style="height:48px">แสดง</button></div><div id="tlist" style="margin-top:12px"><div class="spin"></div></div></div>`;
+  $('#tgo').onclick = () => { ADM.tl = { from: $('#tf').value, to: $('#tt').value, who: $('#tw').value }; admTime(A); };
+  try {
+    const R = await api('timelog', { from, to }), rows = R.rows.filter(r => !who || r.code === who);
+    const late = rows.filter(r => r.late).length;
+    $('#tlist').innerHTML = `<div class="small muted" style="margin-bottom:8px">${rows.length} รายการ · สาย ${late} ครั้ง · ลืมลงเวลาออก ${rows.filter(r => r.in && !r.out).length} ครั้ง</div>
+      <div style="overflow-x:auto"><table class="lt"><tr><th>วันที่</th><th>พนักงาน</th><th>เข้า</th><th>ออก</th><th>สาย</th><th>หมายเหตุ</th></tr>
+      ${rows.map(r => `<tr><td>${esc(new Date(r.date + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }))}</td>
+        <td><b>${esc(r.nick)}</b>${r.wfh ? ' <span class="small muted">🏠</span>' : ''}</td><td>${esc(r.in || '-')}${r.selfie ? ` <a href="${esc(r.selfie)}" target="_blank" class="small" style="color:var(--magenta)">รูป</a>` : ''}</td>
+        <td>${r.out ? esc(r.out) : r.in ? '<span style="color:var(--red)">ไม่มี</span>' : '-'}</td><td class="${r.late ? 'low' : ''}">${r.late ? r.late + ' น.' : '-'}</td>
+        <td class="small">${r.fix ? 'ลงย้อนหลัง ' : ''}${esc(r.flags || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">ไม่มีข้อมูลในช่วงนี้</td></tr>'}</table></div>`;
+  } catch (e) { $('#tlist').innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+}
+function admPayroll(A) {
+  const P = payPeriod(), S = A.period || { rows: [] };
+  $('#sec').innerHTML = `<div class="a-grid">
+    <div class="a-card"><h3>งวดเงินเดือน ${esc(P.label)}</h3><div class="a-big">วันที่ ${P.day}<span style="font-size:18px;color:var(--muted)"> จาก ${P.len}</span></div>
+      <div class="a-tl"><div>ตัดรอบ<b>${esc(S.start)}–${esc(S.end)}</b></div><div>จ่ายเงินเดือน<b>${esc(P.pay)}</b></div><div>ค่าคอม ${esc(P.comOf)}<b>จ่าย ${esc(P.com)}</b></div></div>
+      <a class="m-dkbtn" href="${esc(A.links.payroll)}" target="_blank" style="display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none">เปิดไฟล์คำนวณเงินเดือน</a>
+      <p class="small muted" style="margin:10px 0 0">ตัวเลขเงินเดือนอยู่ในไฟล์ Payroll แยกต่างหาก (เห็นเฉพาะเจ้าของ) · ไฟล์ดึง OT ลาไม่รับค่าจ้าง และเงินประกันจากระบบนี้อัตโนมัติ</p></div>
+    <div class="a-card wide"><h3>สรุปข้อมูลงวดนี้ที่ส่งไปคิดเงินเดือน</h3><div style="overflow-x:auto"><table class="lt">
+      <tr><th>พนักงาน</th><th>วันที่มา</th><th>สาย (ครั้ง/นาที)</th><th>ลืมลงออก</th><th>OT ที่อนุมัติ (ชม.)</th><th>ลาไม่รับค่าจ้าง (วัน)</th><th>ลาอื่น (วัน)</th></tr>
+      ${S.rows.map(r => `<tr><td><b>${esc(r.nick)}</b></td><td>${r.days}</td><td class="${r.late ? 'low' : ''}">${r.late} / ${r.lateMin}</td><td class="${r.noOut ? 'low' : ''}">${r.noOut}</td><td>${r.ot}</td><td>${r.unpaid}</td><td>${r.leave}</td></tr>`).join('')}</table></div>
+      <p class="small muted" style="margin:10px 0 0">สัญญาจ้าง: หักสายตามนาทีจริง · ลืมลงเวลาให้ยื่นขอลงเวลาย้อนหลังก่อนปิดงวด</p></div>
+    <div class="a-card wide" style="padding:0;background:none"><div id="sub"></div></div></div>`;
+  admDeposit(A);
+}
+function admCommission(A) {
+  const P = payPeriod();
+  $('#sec').innerHTML = `<div class="a-grid"><div class="a-card"><h3>ค่าคอม ${esc(P.comOf)}</h3><div class="a-big">จ่าย ${esc(P.com)}</div>
+    <div class="small muted" style="margin-top:8px">คิดจากยอดขายวันที่ 1 ถึงสิ้นเดือน · จ่ายแยกจากเงินเดือนวันที่ 15 ของเดือนถัดไป · มีสลิปแยก · ไม่นำไปคิดประกันสังคม</div>
+    ${A.links.commission ? `<a class="m-dkbtn" href="${esc(A.links.commission)}" target="_blank" style="display:flex;align-items:center;justify-content:center;margin-top:14px;text-decoration:none">เปิดไฟล์คำนวณค่าคอม</a>`
+      : `<div class="a-warn" style="margin-top:12px">ยังไม่ได้ผูกไฟล์ค่าคอม · ใส่ลิงก์ไฟล์ในชีตตั้งค่า แถวคีย์ <b>commission_sheet_url</b></div>`}</div></div>`;
+}
+function admStaff(A) {
+  const E = (A.employees || []).filter(e => e.status !== 'ลาออก');
+  $('#sec').innerHTML = `<div class="a-card"><h3>พนักงาน (${E.length}) <a href="${esc(A.links.hr)}" target="_blank" class="small" style="color:var(--magenta)">แก้ไขในชีต</a></h3>
+    <div style="overflow-x:auto"><table class="lt"><tr><th>รหัส</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>เริ่มงาน</th><th>สถานะ</th><th>รูปแบบงาน</th><th>บัญชี LINE</th></tr>
+    ${E.map(e => `<tr><td>${esc(e.code)}</td><td><b>${esc(e.nick)}</b><div class="small muted">${esc(e.name || '')}</div></td><td>${esc(e.position || '')}<div class="small muted">${esc(e.dept || '')}</div></td>
+      <td>${esc(e.start)}<div class="small muted">${esc(e.tenure || '')}</div></td><td>${esc(e.status)}</td><td>${esc(e.workMode || '-')}${e.clinicDays ? `<div class="small muted">เข้าคลินิก ${esc(e.clinicDays)}</div>` : ''}</td>
+      <td>${pill(e.bind === 'ใช้งาน' ? 'อนุมัติ' : 'รออนุมัติ').replace(/>[^<]+</, '>' + esc(e.bind) + '<')}<div class="small muted">${esc(e.role)}</div></td></tr>`).join('')}</table></div>
+    <p class="small muted" style="margin:10px 0 0">เพิ่มพนักงานใหม่: เพิ่มแถวในชีต "พนักงาน" แล้วให้พนักงานเปิดแอปใส่รหัส · เปลี่ยนบทบาทในชีต "ผู้ใช้"</p></div>`;
+}
+function admSettings(A) {
+  const L = { shift_start: 'เวลาเริ่มกะ', shift_end: 'เวลาเลิกกะ', late_grace_min: 'ผ่อนผันมาสาย (นาที)', checkin_radius_m: 'รัศมีลงเวลา (ม.)', doctor_days: 'วันหมอเข้า',
+    min_staff_weekday: 'คนขั้นต่ำวันปกติ', max_consecutive_days: 'ทำงานติดกันไม่เกิน (วัน)', swap_notice_days: 'ยื่นสลับวันหยุดล่วงหน้า (วัน)', timefix_max_per_month: 'ขอลงเวลาย้อนหลัง/เดือน',
+    ot_backdate_hours: 'ยื่น OT ย้อนหลังภายใน (ชม.)', ot_round_min: 'ปัด OT ทีละ (นาที)', ot_weekly_cap: 'OT สูงสุด/สัปดาห์ (ชม.)', leave_sick_days: 'ลาป่วย (วัน/ปี)', leave_business_days: 'ลากิจ (วัน/ปี)', leave_hour_step_min: 'ลากิจรายชั่วโมงทีละ (นาที)' };
+  $('#sec').innerHTML = `<div class="a-card"><h3>ตั้งค่าระบบ <a href="${esc(A.links.hr)}" target="_blank" class="small" style="color:var(--magenta)">แก้ไขในชีต "ตั้งค่า"</a></h3>
+    ${(A.settings || []).map(x => `<div class="a-row"><div class="g">${esc(L[x.key] || x.key)}</div><b>${esc(x.value || '-')}</b></div>`).join('')}
+    <div class="a-row"><div class="g">พักร้อนตามอายุงาน</div><b>1 ปี 6 · 2 ปี 8 · 3 ปี 10 · 5 ปี 15 วัน (สะสมได้)</b></div>
+    <p class="small muted" style="margin:10px 0 0">แก้ค่าในชีตแล้วมีผลภายใน 2 นาที</p></div>`;
 }
 function admWhisper(A) {
   $('#sec').innerHTML = `<div class="a-grid"><div class="a-card wide"><h3>โหมดกระซิบ</h3>
