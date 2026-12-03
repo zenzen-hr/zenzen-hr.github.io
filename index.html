@@ -1217,16 +1217,16 @@ function drawPayRun(kind, R) {
       <tr><td><b>รวม</b></td><td><b>${f(X.gross)}</b></td><td><b>${f(X.net)}</b></td></tr></table></div>
     ${step === 1 ? `<button class="m-dkbtn" id="pc" style="margin-top:12px">ยืนยันงวด (ล็อกตัวเลข)</button>` : ''}
     ${step === 2 ? `<div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><label class="small">วันที่โอน <input type="date" id="pd" value="${iso}" style="padding:8px;border:1px solid var(--line);border-radius:10px"></label>
-      <button class="m-dkbtn" id="pp" style="flex:1">โอนแล้ว · กดจ่ายแล้ว</button></div><button class="m-dkbtn" id="pc" style="${btn2}">ดึงตัวเลขล่าสุดแล้วยืนยันใหม่</button>` : ''}
-    <p class="small muted" style="margin:10px 0 0">กด "จ่ายแล้ว" → ประกาศสลิปให้พนักงาน + แจ้งทาง LINE + ลงรายจ่ายรายคนในไฟล์ Financial (เซนเซน เมดิคอล) อัตโนมัติ${kind === 'commission' ? ' + ติ๊กจ่ายแล้วในไฟล์ค่าคอม' : ''}</p>`}
+      <input id="pr" placeholder="เลขอ้างอิงสลิปโอน (ถ้ามี)" style="flex:1;min-width:150px;padding:8px;border:1px solid var(--line);border-radius:10px"><button class="m-dkbtn" id="pp" style="flex:1">โอนแล้ว · กดจ่ายแล้ว</button></div><button class="m-dkbtn" id="pc" style="${btn2}">ดึงตัวเลขล่าสุดแล้วยืนยันใหม่</button>` : ''}
+    <p class="small muted" style="margin:10px 0 0">กด "จ่ายแล้ว" → ประกาศสลิปให้พนักงาน + แจ้งทาง LINE + ลงรายจ่ายในไฟล์ Financial (เซนเซน เมดิคอล) อัตโนมัติ${kind === 'commission' ? ' + ติ๊กจ่ายแล้วในไฟล์ค่าคอม' : ''}</p>`}
     ${kind === 'salary' && R.remit.length ? `<h3 style="margin-top:18px">นำส่งภาษีและประกันสังคม</h3><div style="overflow-x:auto"><table class="lt"><tr><th>เดือนที่จ่าย</th><th>ภ.ง.ด.1 (ภายใน 7)</th><th>ประกันสังคม (ภายใน 15) รวมส่วนบริษัท</th></tr>
       ${R.remit.map(o => `<tr><td><b>${esc(o.label)}</b></td>${[['tax', o.tax, o.taxDone, o.taxDue], ['sso', o.sso, o.ssoDone, o.ssoDue]].map(([k, v, d, due]) =>
         `<td>${f(v)}<div class="small muted">${d ? '✓ ' + esc(d) : 'ครบกำหนด ' + esc(due)}</div>${!d && v ? `<button class="m-dkbtn" data-rk="${k}" data-rm="${o.month}" style="padding:6px 10px;font-size:13px;margin-top:4px">นำส่งแล้ว</button>` : ''}</td>`).join('')}</tr>`).join('')}</table></div>
       <p class="small muted" style="margin:8px 0 0">กด "นำส่งแล้ว" → ลงรายจ่ายในไฟล์ Financial ให้อัตโนมัติ</p>` : ''}`;
   const run = async (a, d, msg) => { try { toast('กำลังบันทึก…'); drawPayRun(kind, await api(a, d)); toast(msg); } catch (e) { toast(e.message, 5000); } };
   if ($('#pc')) $('#pc').onclick = () => confirm(`ยืนยันงวด${nm} ${X.label}? ระบบจะล็อกตัวเลขจากไฟล์ Payroll ตอนนี้`) && run('payConfirm', { kind }, 'ยืนยันงวดแล้ว');
-  if ($('#pp')) $('#pp').onclick = () => confirm(`ยืนยันว่าโอน${nm} ${X.label} แล้ว? จะประกาศสลิป แจ้ง LINE และลงรายจ่ายทันที`) && run('payPaid', { kind, key: X.key, date: $('#pd').value }, 'บันทึกจ่ายแล้ว · ส่งสลิปให้พนักงานแล้ว');
-  box.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => confirm('บันทึกว่านำส่งแล้ว และลงรายจ่ายในไฟล์ Financial?') && run('payRemit', { kind: b.dataset.rk, month: b.dataset.rm }, 'ลงรายการนำส่งแล้ว'));
+  if ($('#pp')) $('#pp').onclick = () => confirm(`ยืนยันว่าโอน${nm} ${X.label} แล้ว? จะประกาศสลิป แจ้ง LINE และลงรายจ่ายทันที`) && run('payPaid', { kind, key: X.key, date: $('#pd').value, ref: $('#pr').value.trim() }, 'บันทึกจ่ายแล้ว · ส่งสลิปให้พนักงานแล้ว');
+  box.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => confirm('บันทึกว่านำส่งแล้ว และลงรายจ่ายในไฟล์ Financial?') && run('payRemit', { kind: b.dataset.rk, month: b.dataset.rm, ref: (prompt('เลขอ้างอิงการนำส่ง (ถ้ามี)') || '').trim() }, 'ลงรายการนำส่งแล้ว'));
 }
 function admStaff(A) {
   const E = (A.employees || []).filter(e => e.status !== 'ลาออก');
