@@ -115,10 +115,11 @@
   .m-clock span{font-size:14px;color:#D9C7CD}
   .m-chips{display:flex;flex-wrap:wrap;gap:8px}
   .m-chip{display:flex;align-items:center;gap:6px;font-size:12.5px;background:#3A2D33;padding:6px 10px;border-radius:999px}
-  .m-go{height:60px;border-radius:30px;background:var(--magenta);display:flex;align-items:center;padding:6px;border:0;color:#fff;width:100%;cursor:pointer}
-  .m-go .k{width:48px;height:48px;border-radius:24px;background:#fff;color:var(--magenta);display:flex;align-items:center;justify-content:center;flex:none}
-  .m-go .t{flex:1;text-align:center;font-size:16px;font-weight:600;padding-right:48px}
-  .m-go.alt{background:#4A3A41}.m-go.alt .k{color:#2B2126}
+  .m-go{height:56px;border-radius:16px;background:var(--magenta);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border:0;color:#fff;width:100%;cursor:pointer;font:inherit}
+  .m-go:active{transform:scale(.98)}
+  .m-go .k{display:flex;align-items:center;color:#fff}
+  .m-go .t{font-size:16px;font-weight:600}
+  .m-go.alt{background:#4A3A41}
   .m-week{margin-top:18px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
   .m-week div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;background:#fff}
   .m-week span{font-size:11.5px;color:var(--muted)} .m-week b{font-size:16px;font-weight:600}
@@ -407,8 +408,8 @@ function renderHome() {
         ${inLog ? `<span class="m-chip">เข้า ${esc(inLog.time)}${outLog ? ' · ออก ' + esc(outLog.time) : ''}</span>` : ''}
       </div>
       ${!wfh && !c.ready ? '<div class="small" style="color:#FFB3C3">ยังไม่ได้ตั้งพิกัดคลินิก แจ้งผู้ดูแลระบบ</div>' : ''}
-      <button class="m-go ${outLog ? 'alt' : ''}" id="goCk"><span class="k">${ic(IC.arrow, 22, 2.2)}</span>
-        <span class="t">${outLog ? 'ลงเวลาออกใหม่' : next === 'เข้า' ? 'เช็คอินเข้างาน' : 'เช็คเอาท์ออกงาน'}</span></button>
+      <button class="m-go ${outLog ? 'alt' : ''}" id="goCk">
+        <span class="t">${outLog ? 'ลงเวลาออกใหม่' : next === 'เข้า' ? 'เช็คอินเข้างาน' : 'เช็คเอาท์ออกงาน'}</span><span class="k">${ic(IC.arrow, 20, 2.2)}</span></button>
     </div>
 
     ${week.length ? `<div class="m-week">${week.map(w => {
